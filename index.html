@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Violin and viola lineage explorer</title>
-<meta name="claude:search" content="An interactive explorer of documented teacher–pupil links among classical violinists and violists, from Corelli to the present, drawn as two timelines by birth year: one for violin and one for viola. Type two names to see the shortest chain between them and the degrees of separation, or add someone who is not in the network by naming their teachers. It works like a family tree or pedigree chart crossed with the six-degrees game.">
+<meta name="claude:search" content="An interactive explorer of documented teacher–pupil links among classical violinists and violists, from Corelli and his teachers to the present, with a section on Viotti's school and a full source list, drawn as two timelines by birth year: one for violin and one for viola. Type two names to see the shortest chain between them and the degrees of separation, or add someone who is not in the network by naming their teachers. It works like a family tree or pedigree chart crossed with the six-degrees game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -97,6 +97,8 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
       <span><i style="background:var(--va)"></i>Violist</span>
       <span><i style="background:var(--user)"></i>Added by you (unverified)</span>
       <span><i style="background:var(--hi)"></i>Shortest chain</span>
+      <span><i style="background:transparent;border:1.5px dashed var(--ink)"></i>Disputed or less certain link</span>
+      <label><input type="checkbox" id="viot" checked> Highlight Viotti's school</label>
       <label><input type="checkbox" id="disp"> Include the disputed Viotti → Baillot link</label>
     </div>
   </div>
@@ -112,7 +114,73 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
 </style>
 <section class="band">
   <div class="stats" id="stats"></div>
-  <p class="foot">A link means formal study recorded in a reference source; masterclasses, influence and chamber partnerships don't count. The chart places each person by birth year (Ritter's is estimated, “c.”). Adding a link can only shorten chains, so “no chain” means none in this sample, not none in reality. People you add are saved only in this browser and marked as unverified. Click any person on a chart to select them. Chains are always found in the whole network; each chart lights up the part of the chain it contains. The figures above count both instruments together; each chart's caption gives its own.</p>
+  <p class="foot">A link means formal study recorded in a reference source; masterclasses, influence and chamber partnerships don't count. The chart places each person by birth year (Ritter's is estimated, “c.”; Corelli's two reported teachers have no known dates, “?”, and sit one generation before him). Adding a link can only shorten chains, so “no chain” means none in this sample, not none in reality. People you add are saved only in this browser and marked as unverified. Click any person on a chart to select them. Chains are always found in the whole network; each chart lights up the part of the chain it contains. The figures above count both instruments together; each chart's caption gives its own.</p>
+</section>
+
+<style>
+.viotti{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;background:color-mix(in srgb,var(--vn) 8%,var(--bg));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.viotti h2{font-size:clamp(32px,4vw,44px)}
+.viotti p{max-width:62ch}
+.vt{width:100%;border-collapse:collapse;font-size:15px}
+.vt th,.vt td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.vt th{font-weight:600;font-size:14px;color:var(--mute)}
+.vt td.g{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vt td.c{color:var(--mute);font-size:14px}
+@media(max-width:800px){.viotti{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band viotti" id="viotti">
+  <div>
+    <h2>Viotti's school</h2>
+    <p>Giovanni Battista Viotti (1755–1824) trained in Turin with Gaetano Pugnani, a pupil of Somis and, through him, of Corelli. In later life Viotti named Pugnani as his only teacher, although he had earlier lessons with a “Signor Celoniat” in Turin. In Paris he taught Pierre Rode, his favourite pupil, without charging fees. He is regarded as the founder of the 19th-century French school of violin playing.</p>
+    <p>Whether Pierre Baillot was also Viotti's pupil is disputed: some sources say so, but Macnicol (2021) counts only Rode as an actual pupil. Kreutzer, the third author of the Paris Conservatoire's violin method, was influenced by Viotti but not taught by him.</p>
+    <p id="vsum" class="note"></p>
+  </div>
+  <div class="scroll"><table class="vt stack"><thead><tr><th>Descendant</th><th>Steps from Viotti</th><th>Teaching line</th></tr></thead><tbody id="vbody"></tbody></table></div>
+</section>
+
+<style>
+.srcs{columns:2 340px;column-gap:48px;font-size:15px}
+.srcs h3{font-size:17px;margin:0 0 8px;break-after:avoid}
+.srcs ol,.srcs ul{margin:0 0 22px;padding-left:20px}
+.srcs li{margin:0 0 8px;break-inside:avoid}
+.srcs .why{display:block;color:var(--mute);font-size:14px}
+</style>
+<section class="band" id="sources">
+  <h2 style="font-size:clamp(32px,4vw,44px);margin-bottom:18px">Sources</h2>
+  <div class="srcs">
+    <h3>Six degrees of separation</h3>
+    <ol>
+      <li>Karinthy, F. (1929). “Láncszemek.” In <i>Minden másképpen van (Ötvenkét vasárnap)</i>. Budapest: Athenaeum.</li>
+      <li>Guare, J. (1990). <i>Six Degrees of Separation: A Play</i>. New York: Vintage Books.</li>
+      <li>Milgram, S. (1967). The small world problem. <i>Psychology Today</i>, 1(1), 61–67.</li>
+      <li>Travers, J. &amp; Milgram, S. (1969). An experimental study of the small world problem. <i>Sociometry</i>, 32(4), 425–443. <a href="https://doi.org/10.2307/2786545">doi:10.2307/2786545</a></li>
+      <li>Kleinfeld, J. S. (2002). The small world problem. <i>Society</i>, 39(2), 61–66. <a href="https://doi.org/10.1007/BF02717530">doi:10.1007/BF02717530</a></li>
+      <li>Watts, D. J. &amp; Strogatz, S. H. (1998). Collective dynamics of ‘small-world’ networks. <i>Nature</i>, 393, 440–442. <a href="https://doi.org/10.1038/30918">doi:10.1038/30918</a></li>
+      <li>Dodds, P. S., Muhamad, R. &amp; Watts, D. J. (2003). An experimental study of search in global social networks. <i>Science</i>, 301, 827–829. <a href="https://doi.org/10.1126/science.1081058">doi:10.1126/science.1081058</a></li>
+      <li>Backstrom, L., Boldi, P., Rosa, M., Ugander, J. &amp; Vigna, S. (2012). Four degrees of separation. <i>Proc. WebSci '12</i>, 33–42. <a href="https://doi.org/10.1145/2380718.2380723">doi:10.1145/2380718.2380723</a></li>
+    </ol>
+    <h3>Teacher–pupil links</h3>
+    <ul id="linksrc"></ul>
+    <h3>Viotti, Corelli and disputed links</h3>
+    <ul>
+      <li>Macnicol, D. (2021). The French school of violin playing between revolution and reaction: a comparison of the treatises of 1803 and 1834 by Pierre Baillot. <i>Nineteenth-Century Music Review</i>, 18(3), 359–388. <a href="https://doi.org/10.1017/S147940981900034X">doi:10.1017/S147940981900034X</a><span class="why">Only Rode, of Baillot, Rode and Kreutzer, was actually Viotti's pupil.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Giovanni_Battista_Viotti">Wikipedia: Giovanni Battista Viotti</a><span class="why">Pupil of Pugnani; teacher of Rode and Baillot; founder of the 19th-century French school.</span></li>
+      <li><a href="https://interlude.hk/giovanni-battista-viotti-italian-composer/">Interlude: Giovanni Battista Viotti</a> and <a href="https://interlude.hk/?p=128380">Interlude (Viotti's early training)</a><span class="why">Viotti named Pugnani as his only teacher; earlier lessons with “Signor Celoniat”.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Pierre_Rode">Wikipedia: Pierre Rode</a><span class="why">Viotti's favourite pupil, taught without fee.</span></li>
+      <li><a href="https://www.britannica.com/print/article/137483">Britannica: Arcangelo Corelli</a><span class="why">Studied with Giovanni Benvenuti (1666–67) and Leonardo Brugnoli in Bologna.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Arcangelo_Corelli">Wikipedia: Arcangelo Corelli</a><span class="why">His teachers are reported only by later sources.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Giovanni_Battista_Bassani">Wikipedia: Giovanni Battista Bassani</a><span class="why">The claim that Bassani taught Corelli lacks solid evidence, so it is not used.</span></li>
+    </ul>
+    <h3>Birth years</h3>
+    <ul>
+      <li>Taken from the link sources above where they give them.</li>
+      <li><a href="https://www.glasgowsculturalhistory.com/?p=15164">Glasgow's Cultural History: death of Camillo Ritter</a><span class="why">Glasgow Herald obituary, 23 September 1940: “in his 65th year”, so born c. 1876.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Jan_H%C5%99%C3%ADmal%C3%BD">Wikipedia: Jan Hřímalý</a> (1844)</li>
+      <li>Heifetz, Elman, Milstein, Zimbalist, Wieniawski, Trampler and Kashkashian: standard reference dates, not separately checked for this page. They only set where a person sits on the timeline.</li>
+    </ul>
+    <h3>Software</h3>
+    <ul><li>Hagberg, A. A., Schult, D. A. &amp; Swart, P. J. (2008). Exploring network structure, dynamics, and function using NetworkX. <i>Proc. SciPy 2008</i>, 11–15. Used to check the figures in the accompanying paper; this page computes the same shortest paths in the browser.</li></ul>
+  </div>
 </section>
 
 <script>
@@ -138,11 +206,13 @@ boris:["Wikipedia: Vadim Borisovsky","https://en.wikipedia.org/wiki/Vadim_Boriso
 druzh:["Wikipedia: Fyodor Druzhinin","https://en.wikipedia.org/wiki/Fyodor_Druzhinin"],
 bash:["Mariinsky Theatre: Yuri Bashmet","https://www.mariinsky.ru/en/company/guests/conductors/bashmet/"],
 baillot:["Wikipedia: Pierre Baillot (disputed by Macnicol 2021, doi:10.1017/S147940981900034X)","https://en.wikipedia.org/wiki/Pierre_Baillot"],
+corelli:["Britannica: Arcangelo Corelli","https://www.britannica.com/print/article/137483"],
+druzhinin_b:["Wikipedia: Fyodor Druzhinin","https://en.wikipedia.org/wiki/Fyodor_Druzhinin"],
 user:["Added by you, not verified",""]
 };
 // name, born, instrument, row
 const BASE=[
-["Arcangelo Corelli",1653,"vn",2],["G. B. Somis",1686,"vn",2],["Gaetano Pugnani",1731,"vn",2],["G. B. Viotti",1755,"vn",2],["Pierre Rode",1774,"vn",2],["Joseph Böhm",1795,"vn",2],["Joseph Joachim",1831,"vn",2],["Camillo Ritter",1876,"vn",2,true],["William Primrose",1904,"va",2],["Kim Kashkashian",1952,"va",2],
+["Giovanni Benvenuti",1623,"vn",2,"u"],["Leonardo Brugnoli",1623,"vn",1,"u"],["Arcangelo Corelli",1653,"vn",2],["G. B. Somis",1686,"vn",2],["Gaetano Pugnani",1731,"vn",2],["G. B. Viotti",1755,"vn",2],["Pierre Rode",1774,"vn",2],["Joseph Böhm",1795,"vn",2],["Joseph Joachim",1831,"vn",2],["Camillo Ritter",1876,"vn",2,true],["William Primrose",1904,"va",2],["Kim Kashkashian",1952,"va",2],
 ["Charles de Bériot",1802,"vn",0],["Henri Vieuxtemps",1820,"vn",0],["Eugène Ysaÿe",1858,"vn",0],
 ["Henryk Wieniawski",1835,"vn",1],["Karen Tuttle",1920,"va",1],
 ["Walter Trampler",1915,"va",3],
@@ -151,7 +221,7 @@ const BASE=[
 ["Jan Hřímalý",1844,"vn",10],["Mikhail Press",1871,"vn",10],["Vadim Borisovsky",1900,"va",10],["Fyodor Druzhinin",1932,"va",10],["Yuri Bashmet",1953,"va",11]
 ];
 const E=[
-["Arcangelo Corelli","G. B. Somis","somis"],["G. B. Somis","Gaetano Pugnani","pugnani"],["Gaetano Pugnani","G. B. Viotti","pugnani"],["G. B. Viotti","Pierre Rode","rode"],["Pierre Rode","Joseph Böhm","bohm"],["Joseph Böhm","Joseph Joachim","bohm"],
+["Giovanni Benvenuti","Arcangelo Corelli","corelli",0,1],["Leonardo Brugnoli","Arcangelo Corelli","corelli",0,1],["Arcangelo Corelli","G. B. Somis","somis"],["G. B. Somis","Gaetano Pugnani","pugnani"],["Gaetano Pugnani","G. B. Viotti","pugnani"],["G. B. Viotti","Pierre Rode","rode"],["Pierre Rode","Joseph Böhm","bohm"],["Joseph Böhm","Joseph Joachim","bohm"],
 ["Joseph Joachim","Leopold Auer","auer"],["Leopold Auer","Jascha Heifetz","bauer"],["Leopold Auer","Mischa Elman","bauer"],["Leopold Auer","Nathan Milstein","bauer"],["Leopold Auer","Efrem Zimbalist","bauer"],
 ["Joseph Joachim","Camillo Ritter","byu"],["Camillo Ritter","William Primrose","byu"],["Eugène Ysaÿe","William Primrose","byu"],["William Primrose","Karen Tuttle","curtis"],["Karen Tuttle","Kim Kashkashian","nec"],["Walter Trampler","Kim Kashkashian","nec"],
 ["Charles de Bériot","Henri Vieuxtemps","naxos"],["Henri Vieuxtemps","Eugène Ysaÿe","univ"],["Henryk Wieniawski","Eugène Ysaÿe","univ"],
@@ -174,7 +244,7 @@ function people(){
   return P;
 }
 function edges(){
-  const L=E.map(e=>({t:e[0],p:e[1],s:e[2]}));
+  const L=E.map(e=>({t:e[0],p:e[1],s:e[2],q:!!e[4]}));
   if($("disp").checked)L.push({t:DISPUTED[0],p:DISPUTED[1],s:DISPUTED[2],d:true});
   added.forEach(a=>a.teachers.forEach(t=>L.push({t,p:a.name,s:"user",u:true})));
   return L;
@@ -200,25 +270,25 @@ function drawOne(id,inst){
   const{VP,VL,rm,nr}=view(P,L,inst);
   f.style.height=(Math.max(nr,2)*54+80)+"px";
   const W=s.clientWidth,H=s.clientHeight,ml=44,mr=56,mt=34,mb=40;
-  const y0=1645,y1=1965,X=y=>ml+(y-y0)/(y1-y0)*(W-ml-mr),Y=r=>mt+16+rm.get(r)*((H-mt-mb-16)/Math.max(nr-1,1));
-  const pos=new Map(VP.map(p=>[p.name,[X(p.born),Y(p.row)]]));
+  const y0=1605,y1=1965,X=y=>ml+(y-y0)/(y1-y0)*(W-ml-mr),Y=r=>mt+16+rm.get(r)*((H-mt-mb-16)/Math.max(nr-1,1));
+  const pos=new Map(VP.map(p=>[p.name,[X(p.born),Y(p.row)]]));const vd=$("viot").checked?viottiTree(P,L).g:new Map();
   const fp=state.from&&state.to?path(A,state.from,state.to):null;
   const on=new Set(fp||[]),onE=new Set();if(fp)for(let i=1;i<fp.length;i++)onE.add([fp[i-1],fp[i]].sort().join("|"));
   let g="";
-  for(let y=1650;y<=1960;y+=50){const x=X(y);g+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb+6}" stroke="var(--rule)"/><text x="${x}" y="${H-mb+26}" text-anchor="middle" font-size="13" fill="var(--mute)">${y}</text>`}
+  for(let y=1650-(W<640?50:0);y<=1950;y+=W<640?100:50){const x=X(y);g+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb+6}" stroke="var(--rule)"/><text x="${x}" y="${H-mb+26}" text-anchor="middle" font-size="13" fill="var(--mute)">${y}</text>`}
   VL.forEach(e=>{const a=pos.get(e.t),b=pos.get(e.p);const k=[e.t,e.p].sort().join("|"),lit=onE.has(k);
     const other=VP.find(p=>p.name===e.p).inst!==inst&&VP.find(p=>p.name===e.t).inst!==inst;
     const mx=(a[0]+b[0])/2,d=`M${a[0]},${a[1]} C${mx},${a[1]} ${mx},${b[1]} ${b[0]},${b[1]}`;
     if(lit)g+=`<path d="${d}" fill="none" stroke="var(--hi)" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;
-    g+=`<path d="${d}" fill="none" stroke="${e.u?"var(--user)":"var(--ink)"}" stroke-width="${lit?2.4:1.3}" ${e.d||e.u?'stroke-dasharray="5 4"':""} opacity="${lit?1:other?.25:.6}"><title>${esc(e.t)} → ${esc(e.p)}</title></path>`});
-  const short=p=>(W<640?p.name.split(" ").slice(-1)[0]:p.name.replace(/^(Arcangelo|Gaetano|Joseph|Pierre|Charles|Henri|Henryk|Eugène|Camillo|William|Karen|Walter|Leopold|Efrem|Mischa|Jascha|Nathan|Jean-Pierre|Lucien|Ivan|Itzhak|Dorothy|Jan|Mikhail|Vadim|Fyodor|Yuri|Kim) /,""))+(p.est?" (c.)":"");
+    g+=`<path d="${d}" fill="none" stroke="${e.u?"var(--user)":"var(--ink)"}" stroke-width="${lit?2.4:1.3}" ${e.d||e.u||e.q?'stroke-dasharray="5 4"':""} opacity="${lit?1:other?.25:.6}"><title>${esc(e.t)} → ${esc(e.p)}</title></path>`});
+  const short=p=>(W<640?p.name.split(" ").slice(-1)[0]:p.name.replace(/^(Arcangelo|Gaetano|Joseph|Pierre|Charles|Henri|Henryk|Eugène|Camillo|William|Karen|Walter|Leopold|Efrem|Mischa|Jascha|Nathan|Jean-Pierre|Lucien|Ivan|Itzhak|Dorothy|Jan|Mikhail|Vadim|Fyodor|Yuri|Kim) /,""))+(p.est==="u"?" (?)":p.est?" (c.)":"");
   const lab=new Map(),last={};
   [...VP].sort((a,b)=>a.row-b.row||a.born-b.born).forEach(p=>{const[x,y]=pos.get(p.name),t=short(p),w=t.length*7.4+10;
     const up=last[p.row+"u"]??-1e9,dn=last[p.row+"d"]??-1e9;let tier=x-w/2>up?"u":"d";if(tier==="d"&&x-w/2<=dn&&x-w/2>up-40)tier="u";
     last[p.row+tier]=x+w/2;lab.set(p.name,[t,tier==="u"?y-14:y+25])});
   VP.forEach(p=>{const[x,y]=pos.get(p.name),c=p.user?"var(--user)":p.inst==="va"?"var(--va)":"var(--vn)",sel=p.name===state.sel||on.has(p.name),[t,ly]=lab.get(p.name),dim=p.inst!==inst&&!sel;
     const shape=p.inst==="va"?`<rect x="${x-7}" y="${y-7}" width="14" height="14" transform="rotate(45 ${x} ${y})" fill="${c}"/>`:`<circle cx="${x}" cy="${y}" r="7.5" fill="${c}"/>`;
-    g+=`<g class="n" data-n="${esc(p.name)}" style="cursor:pointer" opacity="${dim?.45:1}">${sel?`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="var(--hi)" stroke-width="3"/>`:""}${shape}<text x="${x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel?700:400}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(t)}</text><title>${esc(p.name)}, born ${p.est?"c. ":""}${p.born}</title></g>`});
+    g+=`<g class="n" data-n="${esc(p.name)}" style="cursor:pointer" opacity="${dim?.45:1}">${vd.has(p.name)?`<circle cx="${x}" cy="${y}" r="${p.name==="G. B. Viotti"?16:12}" fill="var(--vn)" opacity=".18"/>`:""}${sel?`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="var(--hi)" stroke-width="3"/>`:""}${shape}<text x="${x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel||p.name==="G. B. Viotti"?700:400}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(t)}</text><title>${esc(p.name)}, ${p.est==="u"?"dates unknown; placed one generation before Corelli":"born "+(p.est?"c. ":"")+p.born}</title></g>`});
   s.innerHTML=g;
   s.querySelectorAll(".n").forEach(n=>n.addEventListener("click",()=>{const nm=n.dataset.n;if(state.sel===nm||!state.from){state.from=nm}else{state.to=nm}state.sel=nm;$("from").value=state.from||"";$("to").value=state.to||"";pending=null;render()}));
   // stats for this view: only people of this instrument count as members; chains measured inside the view
@@ -258,7 +328,7 @@ function side(){
     el.innerHTML=`<p class="note">${esc(a)} → ${esc(b)}</p><div class="big">${d}<small>${d===1?"link":"links"}</small></div><p class="note">${d-1} ${d-1===1?"person":"people"} in between (degrees of separation = links − 1)</p>
     <ol class="chain">${p.map((n,i)=>{const q=P.find(x=>x.name===n),c=q.user?"var(--user)":q.inst==="va"?"var(--va)":"var(--vn)";let rel="";if(i>0){const e=edgeOf(L,p[i-1],n),sr=SRC[e.s];rel=`<span>${e.t===n?"taught "+esc(p[i-1]):"studied with "+esc(p[i-1])}</span> · ${sr[1]?`<a href="${esc(sr[1])}" target="_blank" rel="noopener">${esc(sr[0])}</a>`:`<span>${esc(sr[0])}</span>`}`}
       return `<li style="--c:${c}"><b>${esc(n)}</b>${rel}</li>`}).join("")}</ol>
-    ${L.some(e=>e.d)&&p.some((n,i)=>i&&edgeOf(L,p[i-1],n).d)?'<div class="warn">This chain uses the disputed Viotti → Baillot link.</div>':""}
+    ${L.some(e=>e.d)&&p.some((n,i)=>i&&edgeOf(L,p[i-1],n).d)?'<div class="warn">This chain uses the disputed Viotti → Baillot link.</div>':""}${p.some((n,i)=>i&&edgeOf(L,p[i-1],n).q)?'<div class="warn">This chain uses one of Corelli\'s reported teachers, which later sources disagree about.</div>':""}
     ${p.some((n,i)=>i&&edgeOf(L,p[i-1],n).u)?'<div class="warn">This chain uses links you added. They are not verified.</div>':""}${removeBtn(a)}${removeBtn(b)}`}
   el.querySelectorAll("[data-rm]").forEach(btn=>btn.onclick=()=>{const n=added[+btn.dataset.rm].name;added.splice(+btn.dataset.rm,1);added.forEach(x=>x.teachers=x.teachers.filter(t=>t!==n));save();if(state.from===n)state.from=null;if(state.to===n)state.to=null;render()});
 }
@@ -273,7 +343,17 @@ function stats(){
   $("names").innerHTML=P.map(p=>`<option value="${esc(p.name)}">`).join("");
 }
 
-function render(){draw();side();stats()}
+function viottiTree(P,L){const C=new Map(P.map(p=>[p.name,[]]));L.forEach(e=>{if(C.has(e.t))C.get(e.t).push(e.p)});
+  const g=new Map([["G. B. Viotti",0]]),pr=new Map(),q=["G. B. Viotti"];while(q.length){const u=q.shift();for(const v of C.get(u)||[])if(!g.has(v)){g.set(v,g.get(u)+1);pr.set(v,u);q.push(v)}}return{g,pr}}
+function viotti(){const P=people(),L=edges(),{g,pr}=viottiTree(P,L);
+  const rows=[...g.keys()].filter(n=>n!=="G. B. Viotti").sort((a,b)=>g.get(a)-g.get(b)||P.find(p=>p.name===a).born-P.find(p=>p.name===b).born);
+  $("vbody").innerHTML=rows.map(n=>{const ch=[n];while(pr.has(ch[0]))ch.unshift(pr.get(ch[0]));const p=P.find(x=>x.name===n);
+    return `<tr><td>${esc(n)}${p.inst==="va"?" (viola)":""}${p.user?" (added by you)":""}</td><td class="g">${g.get(n)}</td><td class="c">${ch.map(esc).join(" → ")}</td></tr>`}).join("");
+  const anc=[];let a="G. B. Viotti";const T=new Map();L.forEach(e=>{if(!T.has(e.p))T.set(e.p,[]);T.get(e.p).push(e.t)});
+  $("vsum").textContent=`In this network, ${rows.length} people descend from Viotti through documented teaching links${$("disp").checked?" (including the disputed Baillot line)":""}, ${rows.filter(n=>P.find(p=>p.name===n).inst==="va").length} of them violists. The table lists each with the shortest line of teachers back to him.`}
+function linkSources(){const L=edges().filter(e=>!e.u),by=new Map();L.forEach(e=>{if(!by.has(e.s))by.set(e.s,[]);by.get(e.s).push(e)});
+  $("linksrc").innerHTML=[...by].map(([k,es])=>`<li><a href="${esc(SRC[k][1])}">${esc(SRC[k][0])}</a><span class="why">${es.map(e=>esc(e.t+" → "+e.p)).join("; ")}${es.some(e=>e.q)?" (reported by later sources)":""}${es.some(e=>e.d)?" (disputed)":""}</span></li>`).join("")}
+function render(){draw();side();stats();viotti();linkSources()}
 
 $("ask").addEventListener("submit",e=>{e.preventDefault();const P=people(),fa=$("from").value.trim(),ta=$("to").value.trim();
   const f=fa?find(P,fa):null,t=ta?find(P,ta):null;pending=null;pendTeachers=[];
@@ -281,7 +361,7 @@ $("ask").addEventListener("submit",e=>{e.preventDefault();const P=people(),fa=$(
   if(fa&&!f){pending=fa;state.from=fa}else if(ta&&!t){pending=ta}
   if(f)$("from").value=f.name;if(t)$("to").value=t.name;state.sel=f?f.name:null;render()});
 $("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;$("ask").requestSubmit()};
-$("disp").onchange=render;
+$("disp").onchange=render;$("viot").onchange=render;
 const ro=new ResizeObserver(()=>draw());ro.observe($("svg-vn"));ro.observe($("svg-va"));
 render();
 document.querySelectorAll('.chartwrap').forEach(cw=>{if(cw.scrollWidth>cw.clientWidth)cw.scrollLeft=cw.scrollWidth});
