@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Violin and viola lineage explorer</title>
-<meta name="claude:search" content="An interactive explorer of documented teacher–pupil links among classical violinists and violists, from Corelli and his teachers to the present, with a section on Viotti's school and a full source list, drawn as two timelines by birth year: one for violin and one for viola. Type two names to see the shortest chain between them and the degrees of separation, or add someone who is not in the network by naming their teachers. It works like a family tree or pedigree chart crossed with the six-degrees game.">
+<meta name="claude:search" content="An interactive explorer of documented teacher–pupil links among classical violinists and violists, from Corelli and his teachers to the present, with a section on Viotti's school and a full source list, drawn as timelines by birth year: both instruments together, violin only, or viola only. Type two names to see the shortest chain between them and the degrees of separation, or add someone who is not in the network by naming their teachers. It works like a family tree or pedigree chart crossed with the six-degrees game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,10 +58,13 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;border-bottom:1px solid var(--rule)}
 .chartwrap{overflow-x:auto}
 .pane{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.tabs{display:flex;gap:6px;padding:14px max(4vw,16px) 0;border-right:1px solid var(--rule);flex-wrap:wrap}
+.tabs button{height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:99px;background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .pane h2{font-size:32px;padding:18px max(4vw,16px) 0}
 .cap{margin:4px 0 0;padding:0 max(4vw,16px);font-size:15px;color:var(--mute);max-width:80ch}
 .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
-.fig{position:relative;min-width:780px;height:560px}
+.fig{position:relative;min-width:1100px;height:560px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px max(4vw,16px) 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
@@ -90,8 +93,10 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
 </style>
 <main class="main">
   <div>
-    <section class="pane"><h2>Violin</h2><p class="cap" id="cap-vn"></p><div class="chartwrap"><div class="fig" id="fig-vn"><svg id="svg-vn" role="img" aria-label="Timeline of violin teachers and pupils by birth year"></svg></div></div></section>
-    <section class="pane"><h2>Viola</h2><p class="cap" id="cap-va"></p><div class="chartwrap"><div class="fig" id="fig-va"><svg id="svg-va" role="img" aria-label="Timeline of viola teachers and pupils and the violinists they descend from"></svg></div></div></section>
+    <div class="tabs" role="tablist" aria-label="Chart view"><button type="button" role="tab" data-v="all" aria-selected="true">Together</button><button type="button" role="tab" data-v="vn" aria-selected="false">Violin</button><button type="button" role="tab" data-v="va" aria-selected="false">Viola</button></div>
+    <section class="pane" data-pane="all"><h2>Violin and viola together</h2><p class="cap" id="cap-all"></p><div class="chartwrap"><div class="fig" id="fig-all"><svg id="svg-all" role="img" aria-label="Timeline of violin and viola teachers and pupils by birth year"></svg></div></div></section>
+    <section class="pane" data-pane="vn" hidden><h2>Violin</h2><p class="cap" id="cap-vn"></p><div class="chartwrap"><div class="fig" id="fig-vn"><svg id="svg-vn" role="img" aria-label="Timeline of violin teachers and pupils by birth year"></svg></div></div></section>
+    <section class="pane" data-pane="va" hidden><h2>Viola</h2><p class="cap" id="cap-va"></p><div class="chartwrap"><div class="fig" id="fig-va"><svg id="svg-va" role="img" aria-label="Timeline of viola teachers and pupils and the violinists they descend from"></svg></div></div></section>
     <div class="legend"><span class="hint">Scroll the chart sideways for the full timeline.</span>
       <span><i style="background:var(--vn)"></i>Violinist</span>
       <span><i style="background:var(--va)"></i>Violist</span>
@@ -114,7 +119,7 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
 </style>
 <section class="band">
   <div class="stats" id="stats"></div>
-  <p class="foot">A link means formal study recorded in a reference source; masterclasses, influence and chamber partnerships don't count. The chart places each person by birth year (Ritter's is estimated, “c.”; Corelli's two reported teachers have no known dates, “?”, and sit one generation before him). Adding a link can only shorten chains, so “no chain” means none in this sample, not none in reality. People you add are saved only in this browser and marked as unverified. Click any person on a chart to select them. Chains are always found in the whole network; each chart lights up the part of the chain it contains. The figures above count both instruments together; each chart's caption gives its own.</p>
+  <p class="foot">A link means formal study recorded in a reference source; masterclasses, influence and chamber partnerships don't count. The chart places each person by birth year (Ritter's is estimated, “c.”; people whose dates are unknown are marked “?” and placed for display only). Each pupil hangs below their first listed teacher, so rows show families of teachers, not a ranking. Adding a link can only shorten chains, so “no chain” means none in this sample, not none in reality. People you add are saved only in this browser and marked as unverified. Click any person on a chart to select them. Chains are always found in the whole network; each chart lights up the part of the chain it contains. The figures above count both instruments together; each chart's caption gives its own. In the Violin and Viola views, the teachers of the other instrument that a line descends from are shown faded.</p>
 </section>
 
 <style>
@@ -132,7 +137,7 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
   <div>
     <h2>Viotti's school</h2>
     <p>Giovanni Battista Viotti (1755–1824) trained in Turin with Gaetano Pugnani, a pupil of Somis and, through him, of Corelli. In later life Viotti named Pugnani as his only teacher, although he had earlier lessons with a “Signor Celoniat” in Turin. In Paris he taught Pierre Rode, his favourite pupil, without charging fees. He is regarded as the founder of the 19th-century French school of violin playing.</p>
-    <p>Whether Pierre Baillot was also Viotti's pupil is disputed: some sources say so, but Macnicol (2021) counts only Rode as an actual pupil. Kreutzer, the third author of the Paris Conservatoire's violin method, was influenced by Viotti but not taught by him.</p>
+    <p>Whether Pierre Baillot was also Viotti's pupil is disputed: some sources say so, but Macnicol (2021) counts only Rode as an actual pupil. Kreutzer, the third author of the Paris Conservatoire's violin method, was influenced by Viotti but taught by Anton Stamitz; his own line runs through Massart to Wieniawski, Ysaÿe and Kreisler, so it joins Viotti's school only through their pupils.</p>
     <p id="vsum" class="note"></p>
   </div>
   <div class="scroll"><table class="vt stack"><thead><tr><th>Descendant</th><th>Steps from Viotti</th><th>Teaching line</th></tr></thead><tbody id="vbody"></tbody></table></div>
@@ -161,7 +166,7 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
     </ol>
     <h3>Teacher–pupil links</h3>
     <ul id="linksrc"></ul>
-    <h3>Viotti, Corelli and disputed links</h3>
+    <h3>Viotti, Corelli, and less certain or disputed links</h3>
     <ul>
       <li>Macnicol, D. (2021). The French school of violin playing between revolution and reaction: a comparison of the treatises of 1803 and 1834 by Pierre Baillot. <i>Nineteenth-Century Music Review</i>, 18(3), 359–388. <a href="https://doi.org/10.1017/S147940981900034X">doi:10.1017/S147940981900034X</a><span class="why">Only Rode, of Baillot, Rode and Kreutzer, was actually Viotti's pupil.</span></li>
       <li><a href="https://en.wikipedia.org/wiki/Giovanni_Battista_Viotti">Wikipedia: Giovanni Battista Viotti</a><span class="why">Pupil of Pugnani; teacher of Rode and Baillot; founder of the 19th-century French school.</span></li>
@@ -170,13 +175,16 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
       <li><a href="https://www.britannica.com/print/article/137483">Britannica: Arcangelo Corelli</a><span class="why">Studied with Giovanni Benvenuti (1666–67) and Leonardo Brugnoli in Bologna.</span></li>
       <li><a href="https://en.wikipedia.org/wiki/Arcangelo_Corelli">Wikipedia: Arcangelo Corelli</a><span class="why">His teachers are reported only by later sources.</span></li>
       <li><a href="https://en.wikipedia.org/wiki/Giovanni_Battista_Bassani">Wikipedia: Giovanni Battista Bassani</a><span class="why">The claim that Bassani taught Corelli lacks solid evidence, so it is not used.</span></li>
+      <li><a href="https://josephjoachim.com/2013/07/09/ferdinand-david/">Eshbach (2013): Ferdinand David</a> and <a href="https://www.deutsche-biographie.de/102199191.html">Deutsche Biographie: Ferdinand David</a><span class="why">Böhm was Joachim's acknowledged final teacher; David taught him only briefly, so David → Joachim is marked less certain.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Ivan_Galamian">Wikipedia: Ivan Galamian</a> and <a href="https://www.thestrad.com/student-hub/ivan-galamian-hand-of-steel/13403.article">The Strad</a><span class="why">Describe Mostras as a student or disciple of Auer; Mostras's own biography does not name his teacher, so Auer → Mostras is marked less certain.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Lillian_Fuchs">Wikipedia: Lillian Fuchs</a><span class="why">Lists DeLay among her chamber-music pupils; chamber-music study is marked less certain.</span></li>
     </ul>
     <h3>Birth years</h3>
     <ul>
-      <li>Taken from the link sources above where they give them.</li>
+      <li>Taken from the link sources above where they give them. They only set where a person sits on the timeline.</li>
       <li><a href="https://www.glasgowsculturalhistory.com/?p=15164">Glasgow's Cultural History: death of Camillo Ritter</a><span class="why">Glasgow Herald obituary, 23 September 1940: “in his 65th year”, so born c. 1876.</span></li>
-      <li><a href="https://en.wikipedia.org/wiki/Jan_H%C5%99%C3%ADmal%C3%BD">Wikipedia: Jan Hřímalý</a> (1844)</li>
-      <li>Heifetz, Elman, Milstein, Zimbalist, Wieniawski, Trampler and Kashkashian: standard reference dates, not separately checked for this page. They only set where a person sits on the timeline.</li>
+      <li id="bunchecked"></li>
+      <li id="bunknown"></li>
     </ul>
     <h3>Software</h3>
     <ul><li>Hagberg, A. A., Schult, D. A. &amp; Swart, P. J. (2008). Exploring network structure, dynamics, and function using NetworkX. <i>Proc. SciPy 2008</i>, 11–15. Used to check the figures in the accompanying paper; this page computes the same shortest paths in the browser.</li></ul>
@@ -185,50 +193,14 @@ h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
 
 <script>
 {
-const SRC={
-somis:["Wikipedia: Giovanni Battista Somis","https://en.wikipedia.org/wiki/Giovanni_Battista_Somis"],
-pugnani:["Wikipedia: Gaetano Pugnani","https://en.wikipedia.org/wiki/Gaetano_Pugnani"],
-rode:["Baker's Biographical Dictionary: Rode","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/rode-jacques-pierre-joseph-0"],
-bohm:["Baker's Biographical Dictionary: Böhm","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/bohm-joseph"],
-auer:["Baker's Biographical Dictionary: Auer","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/auer-leopold-0"],
-bauer:["Britannica: Leopold Auer","https://www.britannica.com/biography/Leopold-Auer"],
-byu:["Primrose International Viola Archive (BYU)","https://viola.lib.byu.edu/biography"],
-curtis:["Curtis Institute: Legacy of Viola","https://www.curtis.edu/about/history/legacy-of-viola"],
-nec:["New England Conservatory: Kim Kashkashian","https://necmusic.edu/faculty/kim-kashkashian"],
-naxos:["Naxos: Vieuxtemps biography","https://publishing.naxos.com/pages/henry-vieuxtemps-biography"],
-univ:["Encyclopædia Universalis: Ysaÿe","https://www.universalis.fr/encyclopedie/eugene-ysaye/"],
-maurin:["Wikipedia: Jean-Pierre Maurin","https://en.wikipedia.org/wiki/Jean-Pierre_Maurin"],
-galamian:["Britannica: Ivan Galamian","https://www.britannica.com/biography/Ivan-Galamian"],
-delay:["Wikipedia: Dorothy DeLay","https://en.wikipedia.org/wiki/Dorothy_DeLay"],
-perlman:["Britannica: Itzhak Perlman","https://www.britannica.com/biography/Itzhak-Perlman"],
-press:["Wikipedia: Mikhail Press","https://en.wikipedia.org/wiki/Michael_Press"],
-boris:["Wikipedia: Vadim Borisovsky","https://en.wikipedia.org/wiki/Vadim_Borisovsky"],
-druzh:["Wikipedia: Fyodor Druzhinin","https://en.wikipedia.org/wiki/Fyodor_Druzhinin"],
-bash:["Mariinsky Theatre: Yuri Bashmet","https://www.mariinsky.ru/en/company/guests/conductors/bashmet/"],
-baillot:["Wikipedia: Pierre Baillot (disputed by Macnicol 2021, doi:10.1017/S147940981900034X)","https://en.wikipedia.org/wiki/Pierre_Baillot"],
-corelli:["Britannica: Arcangelo Corelli","https://www.britannica.com/print/article/137483"],
-druzhinin_b:["Wikipedia: Fyodor Druzhinin","https://en.wikipedia.org/wiki/Fyodor_Druzhinin"],
-user:["Added by you, not verified",""]
-};
-// name, born, instrument, row
-const BASE=[
-["Giovanni Benvenuti",1623,"vn",2,"u"],["Leonardo Brugnoli",1623,"vn",1,"u"],["Arcangelo Corelli",1653,"vn",2],["G. B. Somis",1686,"vn",2],["Gaetano Pugnani",1731,"vn",2],["G. B. Viotti",1755,"vn",2],["Pierre Rode",1774,"vn",2],["Joseph Böhm",1795,"vn",2],["Joseph Joachim",1831,"vn",2],["Camillo Ritter",1876,"vn",2,true],["William Primrose",1904,"va",2],["Kim Kashkashian",1952,"va",2],
-["Charles de Bériot",1802,"vn",0],["Henri Vieuxtemps",1820,"vn",0],["Eugène Ysaÿe",1858,"vn",0],
-["Henryk Wieniawski",1835,"vn",1],["Karen Tuttle",1920,"va",1],
-["Walter Trampler",1915,"va",3],
-["Leopold Auer",1845,"vn",4],["Efrem Zimbalist",1889,"vn",4],["Mischa Elman",1891,"vn",5],["Jascha Heifetz",1901,"vn",6],["Nathan Milstein",1903,"vn",7],
-["Pierre Baillot",1771,"vn",8],["Jean-Pierre Maurin",1822,"vn",8],["Lucien Capet",1873,"vn",8],["Ivan Galamian",1903,"vn",8],["Itzhak Perlman",1945,"vn",8],["Dorothy DeLay",1917,"vn",9],
-["Jan Hřímalý",1844,"vn",10],["Mikhail Press",1871,"vn",10],["Vadim Borisovsky",1900,"va",10],["Fyodor Druzhinin",1932,"va",10],["Yuri Bashmet",1953,"va",11]
-];
-const E=[
-["Giovanni Benvenuti","Arcangelo Corelli","corelli",0,1],["Leonardo Brugnoli","Arcangelo Corelli","corelli",0,1],["Arcangelo Corelli","G. B. Somis","somis"],["G. B. Somis","Gaetano Pugnani","pugnani"],["Gaetano Pugnani","G. B. Viotti","pugnani"],["G. B. Viotti","Pierre Rode","rode"],["Pierre Rode","Joseph Böhm","bohm"],["Joseph Böhm","Joseph Joachim","bohm"],
-["Joseph Joachim","Leopold Auer","auer"],["Leopold Auer","Jascha Heifetz","bauer"],["Leopold Auer","Mischa Elman","bauer"],["Leopold Auer","Nathan Milstein","bauer"],["Leopold Auer","Efrem Zimbalist","bauer"],
-["Joseph Joachim","Camillo Ritter","byu"],["Camillo Ritter","William Primrose","byu"],["Eugène Ysaÿe","William Primrose","byu"],["William Primrose","Karen Tuttle","curtis"],["Karen Tuttle","Kim Kashkashian","nec"],["Walter Trampler","Kim Kashkashian","nec"],
-["Charles de Bériot","Henri Vieuxtemps","naxos"],["Henri Vieuxtemps","Eugène Ysaÿe","univ"],["Henryk Wieniawski","Eugène Ysaÿe","univ"],
-["Pierre Baillot","Jean-Pierre Maurin","maurin"],["Jean-Pierre Maurin","Lucien Capet","maurin"],["Lucien Capet","Ivan Galamian","galamian"],["Ivan Galamian","Dorothy DeLay","delay"],["Ivan Galamian","Itzhak Perlman","perlman"],["Dorothy DeLay","Itzhak Perlman","perlman"],
-["Jan Hřímalý","Mikhail Press","press"],["Mikhail Press","Vadim Borisovsky","boris"],["Vadim Borisovsky","Fyodor Druzhinin","druzh"],["Vadim Borisovsky","Yuri Bashmet","bash"],["Fyodor Druzhinin","Yuri Bashmet","bash"]
-];
-const DISPUTED=["G. B. Viotti","Pierre Baillot","baillot"];
+/* DATA:BEGIN (generated by build_site.py from data/*.csv; do not edit by hand) */
+const SRC={"brit_corelli":["Britannica: Arcangelo Corelli","https://www.britannica.com/print/article/137483"],"wiki_corelli":["Wikipedia: Arcangelo Corelli","https://en.wikipedia.org/wiki/Arcangelo_Corelli"],"wiki_somis":["Wikipedia: Giovanni Battista Somis","https://en.wikipedia.org/wiki/Giovanni_Battista_Somis"],"wiki_pugnani":["Wikipedia: Gaetano Pugnani","https://en.wikipedia.org/wiki/Gaetano_Pugnani"],"enc_rode":["Baker's Biographical Dictionary: Rode","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/rode-jacques-pierre-joseph-0"],"wiki_rode":["Wikipedia: Pierre Rode","https://en.wikipedia.org/wiki/Pierre_Rode"],"enc_bohm":["Baker's Biographical Dictionary: Böhm","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/bohm-joseph"],"enc_auer":["Baker's Biographical Dictionary: Auer","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/auer-leopold-0"],"brit_auer":["Britannica: Leopold Auer","https://www.britannica.com/biography/Leopold-Auer"],"byu_primrose":["Primrose International Viola Archive (BYU): Primrose biography","https://viola.lib.byu.edu/biography"],"curtis_viola":["Curtis Institute: Legacy of Viola","https://www.curtis.edu/about/history/legacy-of-viola"],"nec_kashkashian":["New England Conservatory: Kim Kashkashian","https://necmusic.edu/faculty/kim-kashkashian"],"naxos_vieuxtemps":["Naxos: Vieuxtemps biography","https://publishing.naxos.com/pages/henry-vieuxtemps-biography"],"universalis_ysaye":["Encyclopædia Universalis: Ysaÿe","https://www.universalis.fr/encyclopedie/eugene-ysaye/"],"wiki_maurin":["Wikipedia: Jean-Pierre Maurin","https://en.wikipedia.org/wiki/Jean-Pierre_Maurin"],"brit_galamian":["Britannica: Ivan Galamian","https://www.britannica.com/biography/Ivan-Galamian"],"wiki_delay":["Wikipedia: Dorothy DeLay","https://en.wikipedia.org/wiki/Dorothy_DeLay"],"brit_perlman":["Britannica: Itzhak Perlman","https://www.britannica.com/biography/Itzhak-Perlman"],"wiki_press":["Wikipedia: Mikhail Press","https://en.wikipedia.org/wiki/Michael_Press"],"wiki_borisovsky":["Wikipedia: Vadim Borisovsky","https://en.wikipedia.org/wiki/Vadim_Borisovsky"],"wiki_druzhinin":["Wikipedia: Fyodor Druzhinin","https://en.wikipedia.org/wiki/Fyodor_Druzhinin"],"mariinsky_bashmet":["Mariinsky Theatre: Yuri Bashmet","https://www.mariinsky.ru/en/company/guests/conductors/bashmet/"],"wiki_baillot":["Wikipedia: Pierre Baillot","https://en.wikipedia.org/wiki/Pierre_Baillot"],"wiki_viotti":["Wikipedia: Giovanni Battista Viotti","https://en.wikipedia.org/wiki/Giovanni_Battista_Viotti"],"macnicol2021":["Macnicol (2021): The French School of Violin Playing between Revolution and Reaction","https://doi.org/10.1017/S147940981900034X"],"brit_kreutzer":["Britannica: Rodolphe Kreutzer","https://www.britannica.com/biography/Rodolphe-Kreutzer"],"enc_kreutzer":["Baker's Biographical Dictionary: Kreutzer","https://encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/kreutzer-rodolphe"],"enc_massart":["Baker's Biographical Dictionary: Massart","https://encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/massart-joseph-lambert"],"wiki_massart":["Wikipedia: Lambert Massart","https://en.wikipedia.org/wiki/Lambert_Massart"],"enc_david":["Baker's Biographical Dictionary: Ferdinand David","https://encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/david-ferdinand"],"eshbach_david":["Eshbach (2013): Ferdinand David (josephjoachim.com)","https://josephjoachim.com/2013/07/09/ferdinand-david/"],"ndb_david":["Deutsche Biographie: Ferdinand David","https://www.deutsche-biographie.de/102199191.html"],"wiki_dont":["Wikipedia: Jakob Dont","https://en.wikipedia.org/wiki/Jakob_Dont"],"wiki_galamian":["Wikipedia: Ivan Galamian","https://en.wikipedia.org/wiki/Ivan_Galamian"],"strad_galamian":["The Strad: Ivan Galamian – hand of steel","https://www.thestrad.com/student-hub/ivan-galamian-hand-of-steel/13403.article"],"wiki_barcewicz":["Wikipedia: Stanisław Barcewicz","https://en.wikipedia.org/wiki/Stanis%C5%82aw_Barcewicz"],"tchaikovsky_barcewicz":["Tchaikovsky Research: Stanisław Barcewicz","https://en.tchaikovsky-research.net/pages/Barcewicz"],"wiki_stolyarsky":["Wikipedia: Pyotr Stolyarsky","https://en.wikipedia.org/wiki/Pyotr_Stolyarsky"],"enc_mlynarski":["Baker's Biographical Dictionary: Młynarski","https://encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/mlynarski-emil-simon"],"strad_oistrakh":["The Strad: David Oistrakh","https://www.thestrad.com/4547.article"],"wiki_igor":["Wikipedia: Igor Oistrakh","https://en.wikipedia.org/wiki/Igor_Oistrakh"],"brit_igor":["Britannica: Igor Oistrakh","https://www.britannica.com/biography/Igor-Oistrakh"],"wiki_kremer":["Wikipedia: Gidon Kremer","https://en.wikipedia.org/wiki/Gidon_Kremer"],"wiki_yampolsky":["Wikipedia: Abram Yampolsky","https://en.wikipedia.org/wiki/Abram_Yampolsky"],"enc_kogan":["Baker's Biographical Dictionary: Kogan","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/kogan-leonid-borisovich"],"enc_yankelevich":["Baker's Biographical Dictionary: Yankelevich","https://encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/yankelevich-yuri"],"wiki_bron":["Wikipedia: Zakhar Bron","https://en.wikipedia.org/wiki/Zakhar_Bron"],"wiki_tertis":["Wikipedia: Lionel Tertis","https://en.wikipedia.org/wiki/Lionel_Tertis"],"wiki_grun":["Wikipedia: Jakob Grün","https://en.wikipedia.org/wiki/Jakob_Gr%C3%BCn"],"enc_kneisel":["Baker's Biographical Dictionary: Kneisel","https://encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/kneisel-franz"],"wiki_fuchs":["Wikipedia: Lillian Fuchs","https://en.wikipedia.org/wiki/Lillian_Fuchs"],"wiki_hubay":["Wikipedia: Jenő Hubay","https://en.wikipedia.org/wiki/Jen%C5%91_Hubay"],"liszt_vegh":["Liszt Academy Hall of Fame: Sándor Végh","https://concert.lisztacademy.hu/hall-of-fame/sandor-vegh-1697"],"wiki_zimmermann":["Wikipedia: Tabea Zimmermann","https://en.wikipedia.org/wiki/Tabea_Zimmermann"],"wiki_tamestit":["Wikipedia: Antoine Tamestit","https://en.wikipedia.org/wiki/Antoine_Tamestit"],"juilliard_neubauer":["Juilliard School: Paul Neubauer (faculty)","https://www.juilliard.edu/music/faculty/neubauer-paul"],"curtis_diaz":["Curtis Institute: Roberto Díaz","https://www.curtis.edu/?p=4794"],"user":["Added by you, not verified",""]};
+// name, placement year, instrument, short name, date flag (u unknown, c estimated, n not checked)
+const BASE=[["Giovanni Benvenuti",1623,"vn","Benvenuti","u"],["Leonardo Brugnoli",1623,"vn","Brugnoli","u"],["Arcangelo Corelli",1653,"vn","Corelli",""],["Giovanni Battista Somis",1686,"vn","Somis",""],["Gaetano Pugnani",1731,"vn","Pugnani",""],["Anton Stamitz",1750,"vn","Stamitz",""],["Giovanni Battista Viotti",1755,"vn","Viotti",""],["Rodolphe Kreutzer",1766,"vn","Kreutzer",""],["Pierre Baillot",1771,"vn","Baillot",""],["Pierre Rode",1774,"vn","Rode",""],["Louis Spohr",1784,"vn","Spohr","n"],["Joseph Böhm",1795,"vn","Böhm",""],["Charles de Bériot",1802,"vn","Bériot",""],["Ferdinand David",1810,"vn","David",""],["Lambert Massart",1811,"vn","Massart",""],["Jakob Dont",1815,"vn","Dont",""],["Henri Vieuxtemps",1820,"vn","Vieuxtemps",""],["Jean-Pierre Maurin",1822,"vn","Maurin",""],["Joseph Joachim",1831,"vn","Joachim",""],["Henryk Wieniawski",1835,"vn","Wieniawski","n"],["Jakob Grün",1837,"vn","Grün",""],["Jan Hřímalý",1844,"vn","Hřímalý",""],["Leopold Auer",1845,"vn","Auer",""],["Sergei Korguyev",1860,"vn","Korguyev","u"],["Eugène Ysaÿe",1858,"vn","Ysaÿe",""],["Stanisław Barcewicz",1858,"vn","Barcewicz",""],["Jenő Hubay",1858,"vn","Hubay",""],["Franz Kneisel",1865,"vn","Kneisel",""],["Emil Młynarski",1870,"vn","Młynarski",""],["Pyotr Stolyarsky",1871,"vn","Stolyarsky",""],["Mikhail Press",1871,"vn","Press",""],["Lucien Capet",1873,"vn","Capet",""],["Fritz Kreisler",1875,"vn","Kreisler",""],["Camillo Ritter",1876,"vn","Ritter","c"],["Lionel Tertis",1876,"va","Tertis",""],["Konstantin Mostras",1886,"vn","Mostras",""],["Efrem Zimbalist",1889,"vn","Zimbalist","n"],["Abram Yampolsky",1890,"vn","Yampolsky",""],["Mischa Elman",1891,"vn","Elman","n"],["Bernard Shore",1896,"va","Shore","n"],["Vadim Borisovsky",1900,"va","Borisovsky",""],["Jascha Heifetz",1901,"vn","Heifetz","n"],["Lillian Fuchs",1901,"va","Fuchs",""],["Ivan Galamian",1903,"vn","Galamian",""],["Nathan Milstein",1903,"vn","Milstein","n"],["William Primrose",1904,"va","Primrose",""],["David Oistrakh",1908,"vn","D. Oistrakh",""],["Yuri Yankelevich",1909,"vn","Yankelevich",""],["Sándor Végh",1912,"vn","Végh",""],["Walter Trampler",1915,"va","Trampler","n"],["Dorothy DeLay",1917,"vn","DeLay",""],["Paul Doktor",1917,"va","Doktor","n"],["Joseph de Pasquale",1919,"va","de Pasquale","n"],["Karen Tuttle",1920,"va","Tuttle",""],["Boris Goldstein",1922,"vn","Goldstein","n"],["Leonid Kogan",1924,"vn","Kogan",""],["Igor Oistrakh",1931,"vn","I. Oistrakh",""],["Fyodor Druzhinin",1932,"va","Druzhinin",""],["Vladimir Spivakov",1944,"vn","Spivakov","n"],["Itzhak Perlman",1945,"vn","Perlman",""],["Viktor Tretyakov",1946,"vn","Tretyakov","n"],["Gidon Kremer",1947,"vn","Kremer",""],["Zakhar Bron",1947,"vn","Bron",""],["Kim Kashkashian",1952,"va","Kashkashian","n"],["Yuri Bashmet",1953,"va","Bashmet",""],["Roberto Díaz",1954,"va","Díaz","u"],["Paul Neubauer",1962,"va","Neubauer",""],["Tabea Zimmermann",1966,"va","Zimmermann",""],["Vadim Repin",1971,"vn","Repin","n"],["Maxim Vengerov",1974,"vn","Vengerov","n"],["Antoine Tamestit",1979,"va","Tamestit",""]];
+// teacher, pupil, source key, less certain
+const E=[["Giovanni Benvenuti","Arcangelo Corelli","brit_corelli",1],["Leonardo Brugnoli","Arcangelo Corelli","brit_corelli",1],["Arcangelo Corelli","Giovanni Battista Somis","wiki_somis",0],["Giovanni Battista Somis","Gaetano Pugnani","wiki_pugnani",0],["Gaetano Pugnani","Giovanni Battista Viotti","wiki_pugnani",0],["Giovanni Battista Viotti","Pierre Rode","enc_rode",0],["Pierre Rode","Joseph Böhm","enc_bohm",0],["Joseph Böhm","Joseph Joachim","enc_bohm",0],["Joseph Joachim","Leopold Auer","enc_auer",0],["Leopold Auer","Jascha Heifetz","brit_auer",0],["Leopold Auer","Mischa Elman","brit_auer",0],["Leopold Auer","Nathan Milstein","brit_auer",0],["Leopold Auer","Efrem Zimbalist","brit_auer",0],["Joseph Joachim","Camillo Ritter","byu_primrose",0],["Camillo Ritter","William Primrose","byu_primrose",0],["Eugène Ysaÿe","William Primrose","byu_primrose",0],["William Primrose","Karen Tuttle","curtis_viola",0],["Karen Tuttle","Kim Kashkashian","nec_kashkashian",0],["Walter Trampler","Kim Kashkashian","nec_kashkashian",0],["Charles de Bériot","Henri Vieuxtemps","naxos_vieuxtemps",0],["Henri Vieuxtemps","Eugène Ysaÿe","universalis_ysaye",0],["Henryk Wieniawski","Eugène Ysaÿe","universalis_ysaye",0],["Pierre Baillot","Jean-Pierre Maurin","wiki_maurin",0],["Jean-Pierre Maurin","Lucien Capet","wiki_maurin",0],["Lucien Capet","Ivan Galamian","brit_galamian",0],["Ivan Galamian","Dorothy DeLay","wiki_delay",0],["Ivan Galamian","Itzhak Perlman","brit_perlman",0],["Dorothy DeLay","Itzhak Perlman","brit_perlman",0],["Jan Hřímalý","Mikhail Press","wiki_press",0],["Mikhail Press","Vadim Borisovsky","wiki_borisovsky",0],["Vadim Borisovsky","Fyodor Druzhinin","wiki_druzhinin",0],["Vadim Borisovsky","Yuri Bashmet","mariinsky_bashmet",0],["Fyodor Druzhinin","Yuri Bashmet","mariinsky_bashmet",0],["Anton Stamitz","Rodolphe Kreutzer","brit_kreutzer",0],["Rodolphe Kreutzer","Lambert Massart","enc_kreutzer",0],["Lambert Massart","Henryk Wieniawski","enc_massart",0],["Lambert Massart","Fritz Kreisler","enc_massart",0],["Lambert Massart","Eugène Ysaÿe","wiki_massart",0],["Louis Spohr","Ferdinand David","enc_david",0],["Ferdinand David","Joseph Joachim","enc_david",1],["Joseph Böhm","Jakob Dont","wiki_dont",0],["Jakob Dont","Leopold Auer","enc_auer",0],["Leopold Auer","Konstantin Mostras","wiki_galamian",1],["Konstantin Mostras","Ivan Galamian","brit_galamian",0],["Jan Hřímalý","Stanisław Barcewicz","wiki_barcewicz",0],["Stanisław Barcewicz","Pyotr Stolyarsky","wiki_stolyarsky",0],["Leopold Auer","Emil Młynarski","enc_mlynarski",0],["Emil Młynarski","Pyotr Stolyarsky","wiki_stolyarsky",0],["Pyotr Stolyarsky","David Oistrakh","strad_oistrakh",0],["Pyotr Stolyarsky","Nathan Milstein","strad_oistrakh",0],["Pyotr Stolyarsky","Boris Goldstein","strad_oistrakh",0],["Pyotr Stolyarsky","Igor Oistrakh","wiki_igor",0],["David Oistrakh","Igor Oistrakh","brit_igor",0],["David Oistrakh","Gidon Kremer","wiki_kremer",0],["Leopold Auer","Sergei Korguyev","wiki_yampolsky",0],["Sergei Korguyev","Abram Yampolsky","wiki_yampolsky",0],["Abram Yampolsky","Boris Goldstein","wiki_yampolsky",0],["Abram Yampolsky","Leonid Kogan","enc_kogan",0],["Abram Yampolsky","Yuri Yankelevich","enc_yankelevich",0],["Yuri Yankelevich","Vladimir Spivakov","enc_yankelevich",0],["Yuri Yankelevich","Viktor Tretyakov","enc_yankelevich",0],["Boris Goldstein","Zakhar Bron","wiki_bron",0],["Igor Oistrakh","Zakhar Bron","wiki_bron",0],["Zakhar Bron","Maxim Vengerov","wiki_bron",0],["Zakhar Bron","Vadim Repin","wiki_bron",0],["Lionel Tertis","Bernard Shore","wiki_tertis",0],["Joseph Böhm","Jakob Grün","wiki_grun",0],["Jakob Grün","Franz Kneisel","enc_kneisel",0],["Franz Kneisel","Lillian Fuchs","wiki_fuchs",0],["Lillian Fuchs","Dorothy DeLay","wiki_fuchs",1],["Joseph Joachim","Jenő Hubay","wiki_hubay",0],["Jenő Hubay","Sándor Végh","liszt_vegh",0],["Sándor Végh","Tabea Zimmermann","wiki_zimmermann",0],["Tabea Zimmermann","Antoine Tamestit","wiki_tamestit",0],["Paul Doktor","Paul Neubauer","juilliard_neubauer",0],["William Primrose","Paul Neubauer","juilliard_neubauer",0],["William Primrose","Joseph de Pasquale","curtis_viola",0],["Joseph de Pasquale","Roberto Díaz","curtis_diaz",0]];
+const DISPUTED=["Giovanni Battista Viotti","Pierre Baillot","wiki_baillot"];
+/* DATA:END */
 const KEY="lineage-explorer-added-v1";
 let added=[];try{added=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){added=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(added))}catch(e){}};
@@ -238,13 +210,13 @@ const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\
 let pending=null,pendTeachers=[];
 
 function people(){
-  const P=BASE.map(([name,born,inst,row,est])=>({name,born,inst,row,est,user:false}));
-  added.forEach((a,i)=>P.push({name:a.name,born:a.born||null,inst:a.inst,row:12+i,user:true,teachers:a.teachers}));
-  P.forEach(p=>{if(p.user&&!p.born){const ts=p.teachers.map(t=>P.find(q=>q.name===t)).filter(q=>q&&q.born);p.born=ts.length?Math.max(...ts.map(q=>q.born))+30:1960;p.est=true}});
+  const P=BASE.map(([name,born,inst,short,est])=>({name,born,inst,short,est,user:false}));
+  added.forEach(a=>P.push({name:a.name,born:a.born||null,inst:a.inst,short:a.name.split(" ").slice(-1)[0],user:true,teachers:a.teachers}));
+  P.forEach(p=>{if(p.user&&!p.born){const ts=p.teachers.map(t=>P.find(q=>q.name===t)).filter(q=>q&&q.born);p.born=ts.length?Math.max(...ts.map(q=>q.born))+30:1960;p.est="u"}});
   return P;
 }
 function edges(){
-  const L=E.map(e=>({t:e[0],p:e[1],s:e[2],q:!!e[4]}));
+  const L=E.map(e=>({t:e[0],p:e[1],s:e[2],q:!!e[3]}));
   if($("disp").checked)L.push({t:DISPUTED[0],p:DISPUTED[1],s:DISPUTED[2],d:true});
   added.forEach(a=>a.teachers.forEach(t=>L.push({t,p:a.name,s:"user",u:true})));
   return L;
@@ -259,45 +231,54 @@ let state={from:"Jascha Heifetz",to:"Kim Kashkashian",sel:null};
 
 function view(P,L,inst){
   const T=new Map(P.map(p=>[p.name,[]]));L.forEach(e=>{if(T.has(e.p))T.get(e.p).push(e.t)});
-  const keep=new Set(),q=P.filter(p=>p.inst===inst).map(p=>p.name);q.forEach(n=>keep.add(n));
+  const keep=new Set(),q=P.filter(p=>inst==="all"||p.inst===inst).map(p=>p.name);q.forEach(n=>keep.add(n));
   while(q.length){const n=q.shift();for(const t of T.get(n)||[])if(!keep.has(t)){keep.add(t);q.push(t)}}
-  const VP=P.filter(p=>keep.has(p.name)),VL=L.filter(e=>keep.has(e.t)&&keep.has(e.p));
-  const rows=[...new Set(VP.map(p=>p.row))].sort((x,y)=>x-y),rm=new Map(rows.map((r,i)=>[r,i]));
-  return{VP,VL,rm,nr:rows.length};
+  return{VP:P.filter(p=>keep.has(p.name)),VL:L.filter(e=>keep.has(e.t)&&keep.has(e.p)),T};
 }
 function drawOne(id,inst){
   const P=people(),L=edges(),A=adj(P,L),s=$("svg-"+id),f=$("fig-"+id);
-  const{VP,VL,rm,nr}=view(P,L,inst);
-  f.style.height=(Math.max(nr,2)*54+80)+"px";
-  const W=s.clientWidth,H=s.clientHeight,ml=44,mr=56,mt=34,mb=40;
-  const y0=1605,y1=1965,X=y=>ml+(y-y0)/(y1-y0)*(W-ml-mr),Y=r=>mt+16+rm.get(r)*((H-mt-mb-16)/Math.max(nr-1,1));
-  const pos=new Map(VP.map(p=>[p.name,[X(p.born),Y(p.row)]]));const vd=$("viot").checked?viottiTree(P,L).g:new Map();
+  const{VP,VL,T}=view(P,L,inst);
+  const W=s.clientWidth,ml=44,mr=60,mt=34,mb=40,RH=46;
+  const y0=1610,y1=1985,X=y=>ml+(y-y0)/(y1-y0)*(W-ml-mr);
+  const labt=p=>p.short+(p.est==="u"?" (?)":p.est==="c"?" (c.)":"");
+  // rows: a family-tree layout. Each person hangs under their first listed teacher;
+  // a depth-first walk places each pupil in the first free row at or below that teacher.
+  const born=new Map(VP.map(p=>[p.name,p.born])),kids=new Map(VP.map(p=>[p.name,[]])),roots=[];
+  VP.forEach(p=>{const t=(T.get(p.name)||[]).find(t=>born.has(t));t?kids.get(t).push(p):roots.push(p)});
+  const row=new Map(),last=[],byB=(a,b)=>a.born-b.born||a.name.localeCompare(b.name);
+  const put=(p,pref)=>{const x=X(p.born),w=labt(p).length*7.3+14;let r=-1;
+    for(let c=pref;r<0;c++)if((last[c]??-1e9)<x-w/2-4)r=c;
+    row.set(p.name,r);last[r]=x+w/2;kids.get(p.name).sort(byB).forEach(c=>put(c,r))};
+  roots.sort(byB).forEach(p=>put(p,last.length?last.length-1:0));
+  const nr=Math.max(...row.values())+1;
+  f.style.height=(nr*RH+mt+mb+30)+"px";
+  const H=s.clientHeight,Y=r=>mt+22+r*RH;
+  const pos=new Map(VP.map(p=>[p.name,[X(p.born),Y(row.get(p.name))]]));const vd=$("viot").checked?viottiTree(P,L).g:new Map();
   const fp=state.from&&state.to?path(A,state.from,state.to):null;
   const on=new Set(fp||[]),onE=new Set();if(fp)for(let i=1;i<fp.length;i++)onE.add([fp[i-1],fp[i]].sort().join("|"));
   let g="";
-  for(let y=1650-(W<640?50:0);y<=1950;y+=W<640?100:50){const x=X(y);g+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb+6}" stroke="var(--rule)"/><text x="${x}" y="${H-mb+26}" text-anchor="middle" font-size="13" fill="var(--mute)">${y}</text>`}
+  for(let y=1650;y<=1950;y+=50){const x=X(y);g+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb+6}" stroke="var(--rule)"/><text x="${x}" y="${H-mb+26}" text-anchor="middle" font-size="13" fill="var(--mute)">${y}</text>`}
   VL.forEach(e=>{const a=pos.get(e.t),b=pos.get(e.p);const k=[e.t,e.p].sort().join("|"),lit=onE.has(k);
-    const other=VP.find(p=>p.name===e.p).inst!==inst&&VP.find(p=>p.name===e.t).inst!==inst;
+    const other=inst!=="all"&&VP.find(p=>p.name===e.p).inst!==inst&&VP.find(p=>p.name===e.t).inst!==inst;
     const mx=(a[0]+b[0])/2,d=`M${a[0]},${a[1]} C${mx},${a[1]} ${mx},${b[1]} ${b[0]},${b[1]}`;
     if(lit)g+=`<path d="${d}" fill="none" stroke="var(--hi)" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;
-    g+=`<path d="${d}" fill="none" stroke="${e.u?"var(--user)":"var(--ink)"}" stroke-width="${lit?2.4:1.3}" ${e.d||e.u||e.q?'stroke-dasharray="5 4"':""} opacity="${lit?1:other?.25:.6}"><title>${esc(e.t)} → ${esc(e.p)}</title></path>`});
-  const short=p=>(W<640?p.name.split(" ").slice(-1)[0]:p.name.replace(/^(Arcangelo|Gaetano|Joseph|Pierre|Charles|Henri|Henryk|Eugène|Camillo|William|Karen|Walter|Leopold|Efrem|Mischa|Jascha|Nathan|Jean-Pierre|Lucien|Ivan|Itzhak|Dorothy|Jan|Mikhail|Vadim|Fyodor|Yuri|Kim) /,""))+(p.est==="u"?" (?)":p.est?" (c.)":"");
-  const lab=new Map(),last={};
-  [...VP].sort((a,b)=>a.row-b.row||a.born-b.born).forEach(p=>{const[x,y]=pos.get(p.name),t=short(p),w=t.length*7.4+10;
-    const up=last[p.row+"u"]??-1e9,dn=last[p.row+"d"]??-1e9;let tier=x-w/2>up?"u":"d";if(tier==="d"&&x-w/2<=dn&&x-w/2>up-40)tier="u";
-    last[p.row+tier]=x+w/2;lab.set(p.name,[t,tier==="u"?y-14:y+25])});
-  VP.forEach(p=>{const[x,y]=pos.get(p.name),c=p.user?"var(--user)":p.inst==="va"?"var(--va)":"var(--vn)",sel=p.name===state.sel||on.has(p.name),[t,ly]=lab.get(p.name),dim=p.inst!==inst&&!sel;
+    g+=`<path d="${d}" fill="none" stroke="${e.u?"var(--user)":"var(--ink)"}" stroke-width="${lit?2.4:1.3}" ${e.d||e.u||e.q?'stroke-dasharray="5 4"':""} opacity="${lit?1:other?.25:.5}"><title>${esc(e.t)} → ${esc(e.p)}</title></path>`});
+  const lab=new Map(VP.map(p=>[p.name,[labt(p),pos.get(p.name)[1]-13]]));
+  VP.forEach(p=>{const[x,y]=pos.get(p.name),c=p.user?"var(--user)":p.inst==="va"?"var(--va)":"var(--vn)",sel=p.name===state.sel||on.has(p.name),[t,ly]=lab.get(p.name),dim=inst!=="all"&&p.inst!==inst&&!sel;
     const shape=p.inst==="va"?`<rect x="${x-7}" y="${y-7}" width="14" height="14" transform="rotate(45 ${x} ${y})" fill="${c}"/>`:`<circle cx="${x}" cy="${y}" r="7.5" fill="${c}"/>`;
-    g+=`<g class="n" data-n="${esc(p.name)}" style="cursor:pointer" opacity="${dim?.45:1}">${vd.has(p.name)?`<circle cx="${x}" cy="${y}" r="${p.name==="G. B. Viotti"?16:12}" fill="var(--vn)" opacity=".18"/>`:""}${sel?`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="var(--hi)" stroke-width="3"/>`:""}${shape}<text x="${x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel||p.name==="G. B. Viotti"?700:400}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(t)}</text><title>${esc(p.name)}, ${p.est==="u"?"dates unknown; placed one generation before Corelli":"born "+(p.est?"c. ":"")+p.born}</title></g>`});
+    g+=`<g class="n" data-n="${esc(p.name)}" style="cursor:pointer" opacity="${dim?.45:1}">${vd.has(p.name)?`<circle cx="${x}" cy="${y}" r="${p.name==="Giovanni Battista Viotti"?16:12}" fill="var(--vn)" opacity=".18"/>`:""}${sel?`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="var(--hi)" stroke-width="3"/>`:""}${shape}<text x="${x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel||p.name==="Giovanni Battista Viotti"?700:400}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(t)}</text><title>${esc(p.name)}, ${p.est==="u"?"dates unknown; placed for display only":"born "+(p.est==="c"?"c. ":"")+p.born+(p.est==="n"?" (not separately checked)":"")}</title></g>`});
   s.innerHTML=g;
   s.querySelectorAll(".n").forEach(n=>n.addEventListener("click",()=>{const nm=n.dataset.n;if(state.sel===nm||!state.from){state.from=nm}else{state.to=nm}state.sel=nm;$("from").value=state.from||"";$("to").value=state.to||"";pending=null;render()}));
   // stats for this view: only people of this instrument count as members; chains measured inside the view
-  const VA=adj(VP,VL),mem=VP.filter(p=>p.inst===inst).map(p=>p.name),seen=new Set();let groups=0,dia=0,sum=0,n=0;
+  const VA=adj(VP,VL),mem=VP.filter(p=>inst==="all"||p.inst===inst).map(p=>p.name),seen=new Set();let groups=0,dia=0,sum=0,n=0;
   mem.forEach(m=>{const{D}=bfs(VA,m);if(!seen.has(m)){groups++;D.forEach((_,k)=>seen.add(k))}mem.forEach(o=>{if(o!==m&&D.has(o)){dia=Math.max(dia,D.get(o));sum+=D.get(o);n++}})});
   const lit=fp?fp.filter(x=>VP.some(p=>p.name===x)).length:0;
+  if(inst==="all"){const vn=VP.filter(p=>p.inst==="vn").length,va=VP.length-vn,cross=VL.filter(e=>VP.find(p=>p.name===e.t).inst!==VP.find(p=>p.name===e.p).inst);
+    $("cap-all").textContent=`${vn} violinists and ${va} violists in one network. ${cross.length} teaching link${cross.length===1?"":"s"} cross${cross.length===1?"es":""} between the instruments: ${cross.map(e=>e.t.split(" ").slice(-1)[0]+" → "+e.p.split(" ").slice(-1)[0]).join(", ")}. Groups: ${groups}. Longest chain: ${dia} links; average over all connected pairs: ${n?(sum/n).toFixed(2):"–"}.`;return}
   $("cap-"+id).textContent=`${mem.length} ${inst==="vn"?"violinists":"violists"}${VP.length>mem.length?`, plus ${VP.length-mem.length} ${inst==="vn"?"violist":"violinist"} teacher${VP.length-mem.length===1?"":"s"} they descend from (faded)`:""}. Groups: ${groups}. Longest chain between two ${inst==="vn"?"violinists":"violists"}: ${dia} links; average ${n?(sum/n).toFixed(2):"–"}.${fp&&lit<fp.length?` The current chain leaves this view${lit?" partway":""}.`:""}`;
 }
-function draw(){drawOne("vn","vn");drawOne("va","va")}
+let tab="all";
+function draw(){document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==tab);drawOne(tab,tab)}
 
 function side(){
   const P=people(),L=edges(),A=adj(P,L),el=$("side");
@@ -328,7 +309,7 @@ function side(){
     el.innerHTML=`<p class="note">${esc(a)} → ${esc(b)}</p><div class="big">${d}<small>${d===1?"link":"links"}</small></div><p class="note">${d-1} ${d-1===1?"person":"people"} in between (degrees of separation = links − 1)</p>
     <ol class="chain">${p.map((n,i)=>{const q=P.find(x=>x.name===n),c=q.user?"var(--user)":q.inst==="va"?"var(--va)":"var(--vn)";let rel="";if(i>0){const e=edgeOf(L,p[i-1],n),sr=SRC[e.s];rel=`<span>${e.t===n?"taught "+esc(p[i-1]):"studied with "+esc(p[i-1])}</span> · ${sr[1]?`<a href="${esc(sr[1])}" target="_blank" rel="noopener">${esc(sr[0])}</a>`:`<span>${esc(sr[0])}</span>`}`}
       return `<li style="--c:${c}"><b>${esc(n)}</b>${rel}</li>`}).join("")}</ol>
-    ${L.some(e=>e.d)&&p.some((n,i)=>i&&edgeOf(L,p[i-1],n).d)?'<div class="warn">This chain uses the disputed Viotti → Baillot link.</div>':""}${p.some((n,i)=>i&&edgeOf(L,p[i-1],n).q)?'<div class="warn">This chain uses one of Corelli\'s reported teachers, which later sources disagree about.</div>':""}
+    ${L.some(e=>e.d)&&p.some((n,i)=>i&&edgeOf(L,p[i-1],n).d)?'<div class="warn">This chain uses the disputed Viotti → Baillot link.</div>':""}${p.some((n,i)=>i&&edgeOf(L,p[i-1],n).q)?'<div class="warn">This chain uses a less certain link (dashed on the chart); see Sources.</div>':""}
     ${p.some((n,i)=>i&&edgeOf(L,p[i-1],n).u)?'<div class="warn">This chain uses links you added. They are not verified.</div>':""}${removeBtn(a)}${removeBtn(b)}`}
   el.querySelectorAll("[data-rm]").forEach(btn=>btn.onclick=()=>{const n=added[+btn.dataset.rm].name;added.splice(+btn.dataset.rm,1);added.forEach(x=>x.teachers=x.teachers.filter(t=>t!==n));save();if(state.from===n)state.from=null;if(state.to===n)state.to=null;render()});
 }
@@ -344,16 +325,19 @@ function stats(){
 }
 
 function viottiTree(P,L){const C=new Map(P.map(p=>[p.name,[]]));L.forEach(e=>{if(C.has(e.t))C.get(e.t).push(e.p)});
-  const g=new Map([["G. B. Viotti",0]]),pr=new Map(),q=["G. B. Viotti"];while(q.length){const u=q.shift();for(const v of C.get(u)||[])if(!g.has(v)){g.set(v,g.get(u)+1);pr.set(v,u);q.push(v)}}return{g,pr}}
+  const g=new Map([["Giovanni Battista Viotti",0]]),pr=new Map(),q=["Giovanni Battista Viotti"];while(q.length){const u=q.shift();for(const v of C.get(u)||[])if(!g.has(v)){g.set(v,g.get(u)+1);pr.set(v,u);q.push(v)}}return{g,pr}}
 function viotti(){const P=people(),L=edges(),{g,pr}=viottiTree(P,L);
-  const rows=[...g.keys()].filter(n=>n!=="G. B. Viotti").sort((a,b)=>g.get(a)-g.get(b)||P.find(p=>p.name===a).born-P.find(p=>p.name===b).born);
+  const rows=[...g.keys()].filter(n=>n!=="Giovanni Battista Viotti").sort((a,b)=>g.get(a)-g.get(b)||P.find(p=>p.name===a).born-P.find(p=>p.name===b).born);
   $("vbody").innerHTML=rows.map(n=>{const ch=[n];while(pr.has(ch[0]))ch.unshift(pr.get(ch[0]));const p=P.find(x=>x.name===n);
     return `<tr><td>${esc(n)}${p.inst==="va"?" (viola)":""}${p.user?" (added by you)":""}</td><td class="g">${g.get(n)}</td><td class="c">${ch.map(esc).join(" → ")}</td></tr>`}).join("");
-  const anc=[];let a="G. B. Viotti";const T=new Map();L.forEach(e=>{if(!T.has(e.p))T.set(e.p,[]);T.get(e.p).push(e.t)});
+  const anc=[];let a="Giovanni Battista Viotti";const T=new Map();L.forEach(e=>{if(!T.has(e.p))T.set(e.p,[]);T.get(e.p).push(e.t)});
   $("vsum").textContent=`In this network, ${rows.length} people descend from Viotti through documented teaching links${$("disp").checked?" (including the disputed Baillot line)":""}, ${rows.filter(n=>P.find(p=>p.name===n).inst==="va").length} of them violists. The table lists each with the shortest line of teachers back to him.`}
 function linkSources(){const L=edges().filter(e=>!e.u),by=new Map();L.forEach(e=>{if(!by.has(e.s))by.set(e.s,[]);by.get(e.s).push(e)});
-  $("linksrc").innerHTML=[...by].map(([k,es])=>`<li><a href="${esc(SRC[k][1])}">${esc(SRC[k][0])}</a><span class="why">${es.map(e=>esc(e.t+" → "+e.p)).join("; ")}${es.some(e=>e.q)?" (reported by later sources)":""}${es.some(e=>e.d)?" (disputed)":""}</span></li>`).join("")}
-function render(){draw();side();stats();viotti();linkSources()}
+  $("linksrc").innerHTML=[...by].map(([k,es])=>`<li><a href="${esc(SRC[k][1])}">${esc(SRC[k][0])}</a><span class="why">${es.map(e=>esc(e.t+" → "+e.p)).join("; ")}${es.some(e=>e.q)?" (less certain)":""}${es.some(e=>e.d)?" (disputed)":""}</span></li>`).join("")}
+function birthNotes(){const nm=f=>BASE.filter(b=>b[4]===f).map(b=>b[3]);
+  $("bunchecked").textContent="Standard reference dates not separately checked for this page: "+nm("n").join(", ")+". Sources give 1917 and 1919 for Doktor; the chart uses 1917.";
+  $("bunknown").textContent="Dates unknown, marked “?” and placed for display only: "+nm("u").join(", ")+"."}
+function render(){draw();side();stats();viotti();linkSources();birthNotes()}
 
 $("ask").addEventListener("submit",e=>{e.preventDefault();const P=people(),fa=$("from").value.trim(),ta=$("to").value.trim();
   const f=fa?find(P,fa):null,t=ta?find(P,ta):null;pending=null;pendTeachers=[];
@@ -361,8 +345,9 @@ $("ask").addEventListener("submit",e=>{e.preventDefault();const P=people(),fa=$(
   if(fa&&!f){pending=fa;state.from=fa}else if(ta&&!t){pending=ta}
   if(f)$("from").value=f.name;if(t)$("to").value=t.name;state.sel=f?f.name:null;render()});
 $("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;$("ask").requestSubmit()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.v;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));draw();const cw=document.querySelector(`[data-pane="${tab}"] .chartwrap`);if(cw.scrollWidth>cw.clientWidth)cw.scrollLeft=cw.scrollWidth});
 $("disp").onchange=render;$("viot").onchange=render;
-const ro=new ResizeObserver(()=>draw());ro.observe($("svg-vn"));ro.observe($("svg-va"));
+const ro=new ResizeObserver(()=>draw());ro.observe($("svg-all"));ro.observe($("svg-vn"));ro.observe($("svg-va"));
 render();
 document.querySelectorAll('.chartwrap').forEach(cw=>{if(cw.scrollWidth>cw.clientWidth)cw.scrollLeft=cw.scrollWidth});
 }
