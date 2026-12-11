@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Violin and viola lineage explorer</title>
+<meta name="claude:search" content="An interactive explorer of documented teacher–pupil links among classical violinists and violists, from Corelli to the present, drawn as two timelines by birth year: one for violin and one for viola. Type two names to see the shortest chain between them and the degrees of separation, or add someone who is not in the network by naming their teachers. It works like a family tree or pedigree chart crossed with the six-degrees game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference tool, precise and calm
+   IDEA a printed pedigree chart of a violin school, ruled like an engraved title page
+   PICTURE a timeline of birth years with every teacher→pupil link as an arc; the chosen chain lit
+   COLOUR white maple ground, ebony ink, varnish red for violin, deep blue for viola, gold for the lit chain
+   TYPE Instrument Serif for titles, Inter for text
+   LAYOUT search bar on top, chart full width, results panel beside it on a laptop; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#171512,#f2eee8);--mute:light-dark(#6b645b,#a8a097);--rule:light-dark(#e4ddd3,#2d2925);--panel:light-dark(#f7f3ed,#1b1917);--vn:light-dark(#b3341b,#ff7a59);--va:light-dark(#1d4fa3,#7aa7ff);--hi:#e8a800;--user:light-dark(#127a5a,#4fd1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+a{color:inherit}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0;max-width:60ch}
+.ask{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ask label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ask input{width:min(240px,80vw);height:46px;padding:0 12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink)}
+.btn{height:46px;padding:0 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{opacity:.85}
+.swap{width:46px;padding:0}
+</style>
+<header class="band top">
+  <div>
+    <h1>Violin and viola lineage explorer</h1>
+    <p class="sub">Documented teacher–pupil links from Corelli to today. Type two names to find the shortest chain, or type someone new and add their teachers.</p>
+  </div>
+  <form class="ask" id="ask" autocomplete="off">
+    <label>From<input id="from" list="names" value="Jascha Heifetz"></label>
+    <button type="button" class="btn ghost swap" id="swap" aria-label="Swap names">⇄</button>
+    <label>To<input id="to" list="names" value="Kim Kashkashian"></label>
+    <button class="btn" type="submit">Connect</button>
+    <datalist id="names"></datalist>
+  </form>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;border-bottom:1px solid var(--rule)}
+.chartwrap{overflow-x:auto}
+.pane{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.pane h2{font-size:32px;padding:18px max(4vw,16px) 0}
+.cap{margin:4px 0 0;padding:0 max(4vw,16px);font-size:15px;color:var(--mute);max-width:80ch}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+.fig{position:relative;min-width:780px;height:560px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px max(4vw,16px) 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend label{cursor:pointer;color:var(--ink)}
+.hint{display:none;width:100%}
+@media(max-width:820px){.hint{display:block}}
+.side{padding:20px 20px 28px;background:var(--panel)}
+.big{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(56px,7vw,84px);line-height:1}
+.big small{font-size:22px;color:var(--mute);margin-left:8px}
+.chain{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.chain li{position:relative;padding:0 0 14px 24px}
+.chain li::before{content:"";position:absolute;left:5px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink))}
+.chain li:not(:last-child)::after{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--hi)}
+.chain b{display:block;font-weight:600}
+.chain span{font-size:14px;color:var(--mute)}
+.chain a{font-size:14px}
+.note{font-size:14px;color:var(--mute)}
+.warn{border-left:3px solid var(--hi);padding:8px 12px;background:var(--bg);font-size:15px;margin:12px 0}
+.side h2{font-size:28px;margin-bottom:6px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.pick input,.pick select{height:44px;padding:0 10px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);flex:1 1 150px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--rule);font-size:14px}
+.chip button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;line-height:1;width:28px;height:28px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.pane{border-right:0}.side{position:static;max-height:none}}
+</style>
+<main class="main">
+  <div>
+    <section class="pane"><h2>Violin</h2><p class="cap" id="cap-vn"></p><div class="chartwrap"><div class="fig" id="fig-vn"><svg id="svg-vn" role="img" aria-label="Timeline of violin teachers and pupils by birth year"></svg></div></div></section>
+    <section class="pane"><h2>Viola</h2><p class="cap" id="cap-va"></p><div class="chartwrap"><div class="fig" id="fig-va"><svg id="svg-va" role="img" aria-label="Timeline of viola teachers and pupils and the violinists they descend from"></svg></div></div></section>
+    <div class="legend"><span class="hint">Scroll the chart sideways for the full timeline.</span>
+      <span><i style="background:var(--vn)"></i>Violinist</span>
+      <span><i style="background:var(--va)"></i>Violist</span>
+      <span><i style="background:var(--user)"></i>Added by you (unverified)</span>
+      <span><i style="background:var(--hi)"></i>Shortest chain</span>
+      <label><input type="checkbox" id="disp"> Include the disputed Viotti → Baillot link</label>
+    </div>
+  </div>
+  <aside class="side" id="side" aria-live="polite"></aside>
+</main>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:18px 28px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats strong{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:40px;line-height:1;font-weight:400}
+.stats span{font-size:14px;color:var(--mute)}
+.foot{font-size:14px;color:var(--mute);max-width:80ch}
+</style>
+<section class="band">
+  <div class="stats" id="stats"></div>
+  <p class="foot">A link means formal study recorded in a reference source; masterclasses, influence and chamber partnerships don't count. The chart places each person by birth year (Ritter's is estimated, “c.”). Adding a link can only shorten chains, so “no chain” means none in this sample, not none in reality. People you add are saved only in this browser and marked as unverified. Click any person on a chart to select them. Chains are always found in the whole network; each chart lights up the part of the chain it contains. The figures above count both instruments together; each chart's caption gives its own.</p>
+</section>
+
+<script>
+{
+const SRC={
+somis:["Wikipedia: Giovanni Battista Somis","https://en.wikipedia.org/wiki/Giovanni_Battista_Somis"],
+pugnani:["Wikipedia: Gaetano Pugnani","https://en.wikipedia.org/wiki/Gaetano_Pugnani"],
+rode:["Baker's Biographical Dictionary: Rode","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/rode-jacques-pierre-joseph-0"],
+bohm:["Baker's Biographical Dictionary: Böhm","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/bohm-joseph"],
+auer:["Baker's Biographical Dictionary: Auer","https://www.encyclopedia.com/arts/dictionaries-thesauruses-pictures-and-press-releases/auer-leopold-0"],
+bauer:["Britannica: Leopold Auer","https://www.britannica.com/biography/Leopold-Auer"],
+byu:["Primrose International Viola Archive (BYU)","https://viola.lib.byu.edu/biography"],
+curtis:["Curtis Institute: Legacy of Viola","https://www.curtis.edu/about/history/legacy-of-viola"],
+nec:["New England Conservatory: Kim Kashkashian","https://necmusic.edu/faculty/kim-kashkashian"],
+naxos:["Naxos: Vieuxtemps biography","https://publishing.naxos.com/pages/henry-vieuxtemps-biography"],
+univ:["Encyclopædia Universalis: Ysaÿe","https://www.universalis.fr/encyclopedie/eugene-ysaye/"],
+maurin:["Wikipedia: Jean-Pierre Maurin","https://en.wikipedia.org/wiki/Jean-Pierre_Maurin"],
+galamian:["Britannica: Ivan Galamian","https://www.britannica.com/biography/Ivan-Galamian"],
+delay:["Wikipedia: Dorothy DeLay","https://en.wikipedia.org/wiki/Dorothy_DeLay"],
+perlman:["Britannica: Itzhak Perlman","https://www.britannica.com/biography/Itzhak-Perlman"],
+press:["Wikipedia: Mikhail Press","https://en.wikipedia.org/wiki/Michael_Press"],
+boris:["Wikipedia: Vadim Borisovsky","https://en.wikipedia.org/wiki/Vadim_Borisovsky"],
+druzh:["Wikipedia: Fyodor Druzhinin","https://en.wikipedia.org/wiki/Fyodor_Druzhinin"],
+bash:["Mariinsky Theatre: Yuri Bashmet","https://www.mariinsky.ru/en/company/guests/conductors/bashmet/"],
+baillot:["Wikipedia: Pierre Baillot (disputed by Macnicol 2021, doi:10.1017/S147940981900034X)","https://en.wikipedia.org/wiki/Pierre_Baillot"],
+user:["Added by you, not verified",""]
+};
+// name, born, instrument, row
+const BASE=[
+["Arcangelo Corelli",1653,"vn",2],["G. B. Somis",1686,"vn",2],["Gaetano Pugnani",1731,"vn",2],["G. B. Viotti",1755,"vn",2],["Pierre Rode",1774,"vn",2],["Joseph Böhm",1795,"vn",2],["Joseph Joachim",1831,"vn",2],["Camillo Ritter",1876,"vn",2,true],["William Primrose",1904,"va",2],["Kim Kashkashian",1952,"va",2],
+["Charles de Bériot",1802,"vn",0],["Henri Vieuxtemps",1820,"vn",0],["Eugène Ysaÿe",1858,"vn",0],
+["Henryk Wieniawski",1835,"vn",1],["Karen Tuttle",1920,"va",1],
+["Walter Trampler",1915,"va",3],
+["Leopold Auer",1845,"vn",4],["Efrem Zimbalist",1889,"vn",4],["Mischa Elman",1891,"vn",5],["Jascha Heifetz",1901,"vn",6],["Nathan Milstein",1903,"vn",7],
+["Pierre Baillot",1771,"vn",8],["Jean-Pierre Maurin",1822,"vn",8],["Lucien Capet",1873,"vn",8],["Ivan Galamian",1903,"vn",8],["Itzhak Perlman",1945,"vn",8],["Dorothy DeLay",1917,"vn",9],
+["Jan Hřímalý",1844,"vn",10],["Mikhail Press",1871,"vn",10],["Vadim Borisovsky",1900,"va",10],["Fyodor Druzhinin",1932,"va",10],["Yuri Bashmet",1953,"va",11]
+];
+const E=[
+["Arcangelo Corelli","G. B. Somis","somis"],["G. B. Somis","Gaetano Pugnani","pugnani"],["Gaetano Pugnani","G. B. Viotti","pugnani"],["G. B. Viotti","Pierre Rode","rode"],["Pierre Rode","Joseph Böhm","bohm"],["Joseph Böhm","Joseph Joachim","bohm"],
+["Joseph Joachim","Leopold Auer","auer"],["Leopold Auer","Jascha Heifetz","bauer"],["Leopold Auer","Mischa Elman","bauer"],["Leopold Auer","Nathan Milstein","bauer"],["Leopold Auer","Efrem Zimbalist","bauer"],
+["Joseph Joachim","Camillo Ritter","byu"],["Camillo Ritter","William Primrose","byu"],["Eugène Ysaÿe","William Primrose","byu"],["William Primrose","Karen Tuttle","curtis"],["Karen Tuttle","Kim Kashkashian","nec"],["Walter Trampler","Kim Kashkashian","nec"],
+["Charles de Bériot","Henri Vieuxtemps","naxos"],["Henri Vieuxtemps","Eugène Ysaÿe","univ"],["Henryk Wieniawski","Eugène Ysaÿe","univ"],
+["Pierre Baillot","Jean-Pierre Maurin","maurin"],["Jean-Pierre Maurin","Lucien Capet","maurin"],["Lucien Capet","Ivan Galamian","galamian"],["Ivan Galamian","Dorothy DeLay","delay"],["Ivan Galamian","Itzhak Perlman","perlman"],["Dorothy DeLay","Itzhak Perlman","perlman"],
+["Jan Hřímalý","Mikhail Press","press"],["Mikhail Press","Vadim Borisovsky","boris"],["Vadim Borisovsky","Fyodor Druzhinin","druzh"],["Vadim Borisovsky","Yuri Bashmet","bash"],["Fyodor Druzhinin","Yuri Bashmet","bash"]
+];
+const DISPUTED=["G. B. Viotti","Pierre Baillot","baillot"];
+const KEY="lineage-explorer-added-v1";
+let added=[];try{added=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){added=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(added))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+let pending=null,pendTeachers=[];
+
+function people(){
+  const P=BASE.map(([name,born,inst,row,est])=>({name,born,inst,row,est,user:false}));
+  added.forEach((a,i)=>P.push({name:a.name,born:a.born||null,inst:a.inst,row:12+i,user:true,teachers:a.teachers}));
+  P.forEach(p=>{if(p.user&&!p.born){const ts=p.teachers.map(t=>P.find(q=>q.name===t)).filter(q=>q&&q.born);p.born=ts.length?Math.max(...ts.map(q=>q.born))+30:1960;p.est=true}});
+  return P;
+}
+function edges(){
+  const L=E.map(e=>({t:e[0],p:e[1],s:e[2]}));
+  if($("disp").checked)L.push({t:DISPUTED[0],p:DISPUTED[1],s:DISPUTED[2],d:true});
+  added.forEach(a=>a.teachers.forEach(t=>L.push({t,p:a.name,s:"user",u:true})));
+  return L;
+}
+function adj(P,L){const A=new Map(P.map(p=>[p.name,[]]));L.forEach(e=>{if(A.has(e.t)&&A.has(e.p)){A.get(e.t).push(e.p);A.get(e.p).push(e.t)}});return A}
+function bfs(A,s){const D=new Map([[s,0]]),pr=new Map(),q=[s];while(q.length){const u=q.shift();for(const v of A.get(u)||[])if(!D.has(v)){D.set(v,D.get(u)+1);pr.set(v,u);q.push(v)}}return{D,pr}}
+function path(A,a,b){const{pr,D}=bfs(A,a);if(!D.has(b))return null;const r=[b];while(r[0]!==a)r.unshift(pr.get(r[0]));return r}
+function find(P,q){const n=norm(q);return P.find(p=>norm(p.name)===n)||P.find(p=>n.length>2&&norm(p.name).split(" ").includes(n))||null}
+function edgeOf(L,a,b){return L.find(e=>(e.t===a&&e.p===b)||(e.t===b&&e.p===a))}
+
+let state={from:"Jascha Heifetz",to:"Kim Kashkashian",sel:null};
+
+function view(P,L,inst){
+  const T=new Map(P.map(p=>[p.name,[]]));L.forEach(e=>{if(T.has(e.p))T.get(e.p).push(e.t)});
+  const keep=new Set(),q=P.filter(p=>p.inst===inst).map(p=>p.name);q.forEach(n=>keep.add(n));
+  while(q.length){const n=q.shift();for(const t of T.get(n)||[])if(!keep.has(t)){keep.add(t);q.push(t)}}
+  const VP=P.filter(p=>keep.has(p.name)),VL=L.filter(e=>keep.has(e.t)&&keep.has(e.p));
+  const rows=[...new Set(VP.map(p=>p.row))].sort((x,y)=>x-y),rm=new Map(rows.map((r,i)=>[r,i]));
+  return{VP,VL,rm,nr:rows.length};
+}
+function drawOne(id,inst){
+  const P=people(),L=edges(),A=adj(P,L),s=$("svg-"+id),f=$("fig-"+id);
+  const{VP,VL,rm,nr}=view(P,L,inst);
+  f.style.height=(Math.max(nr,2)*54+80)+"px";
+  const W=s.clientWidth,H=s.clientHeight,ml=44,mr=56,mt=34,mb=40;
+  const y0=1645,y1=1965,X=y=>ml+(y-y0)/(y1-y0)*(W-ml-mr),Y=r=>mt+16+rm.get(r)*((H-mt-mb-16)/Math.max(nr-1,1));
+  const pos=new Map(VP.map(p=>[p.name,[X(p.born),Y(p.row)]]));
+  const fp=state.from&&state.to?path(A,state.from,state.to):null;
+  const on=new Set(fp||[]),onE=new Set();if(fp)for(let i=1;i<fp.length;i++)onE.add([fp[i-1],fp[i]].sort().join("|"));
+  let g="";
+  for(let y=1650;y<=1960;y+=50){const x=X(y);g+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb+6}" stroke="var(--rule)"/><text x="${x}" y="${H-mb+26}" text-anchor="middle" font-size="13" fill="var(--mute)">${y}</text>`}
+  VL.forEach(e=>{const a=pos.get(e.t),b=pos.get(e.p);const k=[e.t,e.p].sort().join("|"),lit=onE.has(k);
+    const other=VP.find(p=>p.name===e.p).inst!==inst&&VP.find(p=>p.name===e.t).inst!==inst;
+    const mx=(a[0]+b[0])/2,d=`M${a[0]},${a[1]} C${mx},${a[1]} ${mx},${b[1]} ${b[0]},${b[1]}`;
+    if(lit)g+=`<path d="${d}" fill="none" stroke="var(--hi)" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;
+    g+=`<path d="${d}" fill="none" stroke="${e.u?"var(--user)":"var(--ink)"}" stroke-width="${lit?2.4:1.3}" ${e.d||e.u?'stroke-dasharray="5 4"':""} opacity="${lit?1:other?.25:.6}"><title>${esc(e.t)} → ${esc(e.p)}</title></path>`});
+  const short=p=>(W<640?p.name.split(" ").slice(-1)[0]:p.name.replace(/^(Arcangelo|Gaetano|Joseph|Pierre|Charles|Henri|Henryk|Eugène|Camillo|William|Karen|Walter|Leopold|Efrem|Mischa|Jascha|Nathan|Jean-Pierre|Lucien|Ivan|Itzhak|Dorothy|Jan|Mikhail|Vadim|Fyodor|Yuri|Kim) /,""))+(p.est?" (c.)":"");
+  const lab=new Map(),last={};
+  [...VP].sort((a,b)=>a.row-b.row||a.born-b.born).forEach(p=>{const[x,y]=pos.get(p.name),t=short(p),w=t.length*7.4+10;
+    const up=last[p.row+"u"]??-1e9,dn=last[p.row+"d"]??-1e9;let tier=x-w/2>up?"u":"d";if(tier==="d"&&x-w/2<=dn&&x-w/2>up-40)tier="u";
+    last[p.row+tier]=x+w/2;lab.set(p.name,[t,tier==="u"?y-14:y+25])});
+  VP.forEach(p=>{const[x,y]=pos.get(p.name),c=p.user?"var(--user)":p.inst==="va"?"var(--va)":"var(--vn)",sel=p.name===state.sel||on.has(p.name),[t,ly]=lab.get(p.name),dim=p.inst!==inst&&!sel;
+    const shape=p.inst==="va"?`<rect x="${x-7}" y="${y-7}" width="14" height="14" transform="rotate(45 ${x} ${y})" fill="${c}"/>`:`<circle cx="${x}" cy="${y}" r="7.5" fill="${c}"/>`;
+    g+=`<g class="n" data-n="${esc(p.name)}" style="cursor:pointer" opacity="${dim?.45:1}">${sel?`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="var(--hi)" stroke-width="3"/>`:""}${shape}<text x="${x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel?700:400}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(t)}</text><title>${esc(p.name)}, born ${p.est?"c. ":""}${p.born}</title></g>`});
+  s.innerHTML=g;
+  s.querySelectorAll(".n").forEach(n=>n.addEventListener("click",()=>{const nm=n.dataset.n;if(state.sel===nm||!state.from){state.from=nm}else{state.to=nm}state.sel=nm;$("from").value=state.from||"";$("to").value=state.to||"";pending=null;render()}));
+  // stats for this view: only people of this instrument count as members; chains measured inside the view
+  const VA=adj(VP,VL),mem=VP.filter(p=>p.inst===inst).map(p=>p.name),seen=new Set();let groups=0,dia=0,sum=0,n=0;
+  mem.forEach(m=>{const{D}=bfs(VA,m);if(!seen.has(m)){groups++;D.forEach((_,k)=>seen.add(k))}mem.forEach(o=>{if(o!==m&&D.has(o)){dia=Math.max(dia,D.get(o));sum+=D.get(o);n++}})});
+  const lit=fp?fp.filter(x=>VP.some(p=>p.name===x)).length:0;
+  $("cap-"+id).textContent=`${mem.length} ${inst==="vn"?"violinists":"violists"}${VP.length>mem.length?`, plus ${VP.length-mem.length} ${inst==="vn"?"violist":"violinist"} teacher${VP.length-mem.length===1?"":"s"} they descend from (faded)`:""}. Groups: ${groups}. Longest chain between two ${inst==="vn"?"violinists":"violists"}: ${dia} links; average ${n?(sum/n).toFixed(2):"–"}.${fp&&lit<fp.length?` The current chain leaves this view${lit?" partway":""}.`:""}`;
+}
+function draw(){drawOne("vn","vn");drawOne("va","va")}
+
+function side(){
+  const P=people(),L=edges(),A=adj(P,L),el=$("side");
+  if(pending){
+    const opts=P.map(p=>`<option>${esc(p.name)}</option>`).join("");
+    el.innerHTML=`<h2>${esc(pending)}</h2><p class="note">This name isn't in the documented network. Name the people ${esc(pending)} studied with, and they'll be placed on the chart.</p>
+    <div class="pick"><input id="tin" list="names" placeholder="Teacher's name"><button class="btn" id="tadd" type="button">Add teacher</button></div>
+    <div class="chips">${pendTeachers.map((t,i)=>`<span class="chip">${esc(t)}<button type="button" data-i="${i}" aria-label="Remove">×</button></span>`).join("")||'<span class="note">No teachers yet.</span>'}</div>
+    <div class="pick"><select id="pinst"><option value="vn">Violinist</option><option value="va">Violist</option></select><input id="pborn" type="number" inputmode="numeric" min="1600" max="2025" placeholder="Birth year (optional)"></div>
+    <p class="note">A teacher who isn't on the chart yet is added too, with no links of their own. Search for them afterwards to give them teachers.</p>
+    <div class="pick"><button class="btn" id="psave" type="button">Place on chart</button><button class="btn ghost" id="pcancel" type="button">Cancel</button></div>`;
+    $("tadd").onclick=()=>{const v=$("tin").value.trim();if(!v)return;const f=find(P,v);const nm=f?f.name:v;if(norm(nm)!==norm(pending)&&!pendTeachers.includes(nm))pendTeachers.push(nm);side()};
+    $("tin").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("tadd").click()}};
+    el.querySelectorAll(".chip button").forEach(b=>b.onclick=()=>{pendTeachers.splice(+b.dataset.i,1);side()});
+    $("pcancel").onclick=()=>{pending=null;render()};
+    $("psave").onclick=()=>{if(!pendTeachers.length){$("tin").focus();return}
+      pendTeachers.forEach(t=>{if(!people().some(p=>p.name===t))added.push({name:t,inst:"vn",born:null,teachers:[]})});
+      const b=parseInt($("pborn").value,10);added.push({name:pending,inst:$("pinst").value,born:b>1600&&b<2026?b:null,teachers:pendTeachers.slice()});
+      save();if(norm(state.from||"")===norm(pending))state.from=pending;if(norm(state.to||"")===norm(pending))state.to=pending;state.sel=pending;pending=null;pendTeachers=[];render()};
+    return;
+  }
+  const a=state.from,b=state.to;
+  if(!a||!b){el.innerHTML=`<h2>${esc(a||b||"Pick two people")}</h2><p class="note">Type a second name or click someone on the chart.</p>`;return}
+  const p=path(A,a,b);
+  const removeBtn=n=>{const i=added.findIndex(x=>x.name===n);return i<0?"":`<button class="btn ghost" type="button" data-rm="${i}" style="margin-top:10px">Remove ${esc(n)}</button>`};
+  if(!p){el.innerHTML=`<p class="note">${esc(a)} → ${esc(b)}</p><div class="big">No chain</div><p class="note">There is no chain of documented links between them in this sample.${!$("disp").checked?" Try including the disputed Viotti → Baillot link below the chart.":""}</p>${removeBtn(a)}${removeBtn(b)}`}
+  else{const d=p.length-1;
+    el.innerHTML=`<p class="note">${esc(a)} → ${esc(b)}</p><div class="big">${d}<small>${d===1?"link":"links"}</small></div><p class="note">${d-1} ${d-1===1?"person":"people"} in between (degrees of separation = links − 1)</p>
+    <ol class="chain">${p.map((n,i)=>{const q=P.find(x=>x.name===n),c=q.user?"var(--user)":q.inst==="va"?"var(--va)":"var(--vn)";let rel="";if(i>0){const e=edgeOf(L,p[i-1],n),sr=SRC[e.s];rel=`<span>${e.t===n?"taught "+esc(p[i-1]):"studied with "+esc(p[i-1])}</span> · ${sr[1]?`<a href="${esc(sr[1])}" target="_blank" rel="noopener">${esc(sr[0])}</a>`:`<span>${esc(sr[0])}</span>`}`}
+      return `<li style="--c:${c}"><b>${esc(n)}</b>${rel}</li>`}).join("")}</ol>
+    ${L.some(e=>e.d)&&p.some((n,i)=>i&&edgeOf(L,p[i-1],n).d)?'<div class="warn">This chain uses the disputed Viotti → Baillot link.</div>':""}
+    ${p.some((n,i)=>i&&edgeOf(L,p[i-1],n).u)?'<div class="warn">This chain uses links you added. They are not verified.</div>':""}${removeBtn(a)}${removeBtn(b)}`}
+  el.querySelectorAll("[data-rm]").forEach(btn=>btn.onclick=()=>{const n=added[+btn.dataset.rm].name;added.splice(+btn.dataset.rm,1);added.forEach(x=>x.teachers=x.teachers.filter(t=>t!==n));save();if(state.from===n)state.from=null;if(state.to===n)state.to=null;render()});
+}
+
+function stats(){
+  const P=people(),L=edges(),A=adj(P,L),seen=new Set(),comps=[];
+  P.forEach(p=>{if(seen.has(p.name))return;const{D}=bfs(A,p.name);D.forEach((_,k)=>seen.add(k));comps.push([...D.keys()])});
+  comps.sort((x,y)=>y.length-x.length);const big=comps[0];let dia=0,sum=0,n=0;
+  big.forEach(u=>{const{D}=bfs(A,u);D.forEach((v,k)=>{if(k!==u){dia=Math.max(dia,v);sum+=v;n++}})});
+  const hub=P.map(p=>[p.name,A.get(p.name).length]).sort((x,y)=>y[1]-x[1])[0];
+  $("stats").innerHTML=[[P.length,"people"],[L.length,`links${$("disp").checked?" (1 disputed)":""}${added.length?" incl. yours":""}`],[comps.length,`separate groups (largest ${big.length})`],[dia,"longest chain in the largest group"],[(n?sum/n:0).toFixed(2),"average chain in the largest group"],[hub[1],"links for "+hub[0]+", the biggest hub"]].map(([v,l])=>`<div><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("");
+  $("names").innerHTML=P.map(p=>`<option value="${esc(p.name)}">`).join("");
+}
+
+function render(){draw();side();stats()}
+
+$("ask").addEventListener("submit",e=>{e.preventDefault();const P=people(),fa=$("from").value.trim(),ta=$("to").value.trim();
+  const f=fa?find(P,fa):null,t=ta?find(P,ta):null;pending=null;pendTeachers=[];
+  state.from=f?f.name:(fa||null);state.to=t?t.name:(ta||null);
+  if(fa&&!f){pending=fa;state.from=fa}else if(ta&&!t){pending=ta}
+  if(f)$("from").value=f.name;if(t)$("to").value=t.name;state.sel=f?f.name:null;render()});
+$("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;$("ask").requestSubmit()};
+$("disp").onchange=render;
+const ro=new ResizeObserver(()=>draw());ro.observe($("svg-vn"));ro.observe($("svg-va"));
+render();
+document.querySelectorAll('.chartwrap').forEach(cw=>{if(cw.scrollWidth>cw.clientWidth)cw.scrollLeft=cw.scrollWidth});
+}
+</script>
+</body>
+</html>
